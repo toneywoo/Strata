@@ -27,7 +27,7 @@
 | --- | --- | --- | --- | --- |
 | Windows 上的 NVIDIA | `cuda-cuda12`、`cuda-cuda13` | 支持 | - | [README](../README.md) 速度表；[DETAILS.md](../docs/DETAILS.md) |
 | Linux 上的 NVIDIA | `cuda-cuda12`、`cuda-cuda13` | 支持 | - | [DETAILS.md](../docs/DETAILS.md) |
-| NVIDIA DGX Spark | `cuda-cuda13` | 支持：GB10 | - | [DGX_SPARK_LINUX.md](../docs/DGX_SPARK_LINUX.md) |
+| NVIDIA DGX Spark | `cuda-cuda13` | 支持：GB10 | - | [DGX_SPARK_LINUX.md](DGX_SPARK_LINUX.md) |
 | Windows 上的 AMD | `hip-rdna2`、`hip-rdna3`、`hip-rx9070` | 支持：RX 6000、7000 与 9000，Ryzen AI Max | - | [STRIX_HALO_WINDOWS.md](STRIX_HALO_WINDOWS.md)；[AMD_HIP.md](AMD_HIP.md) |
 | Linux 上的 AMD | `hip-halo`、`hip-rx6000`、`hip-rx7900`、`hip-rx9070` | 支持：RX 6000、7000 与 9000，Radeon AI PRO R9700，Ryzen AI Max | RX 6000 的验证方式与新卡不同（[AMD_HIP.md](AMD_HIP.md)）。 | [AMD_HIP.md](AMD_HIP.md)；[STRIX_HALO.md](STRIX_HALO.md) |
 | Linux 上的 Intel Arc | `sycl` | 支持：Arc A 系列与 B 系列 | 仅 Linux（Ubuntu 24.04 或更新）；先为卡准备模型，各卡有自己的限额（[INTEL_ARC.md](INTEL_ARC.md)）。 | [INTEL_ARC.md](INTEL_ARC.md) |
@@ -38,15 +38,15 @@
 
 ## Qwen3.6-35B-A3B
 
-模型指南：[QWEN36.md](../docs/QWEN36.md)。
+模型指南：[QWEN36.md](QWEN36.md)。
 
 | 硬件 | 已打包 | 支持 | 限制 | 已测量 |
 | --- | --- | --- | --- | --- |
-| Windows 上的 NVIDIA | `cuda-cuda12`、`cuda-cuda13` | 支持 | - | [QWEN36.md](../docs/QWEN36.md) |
-| Linux 上的 NVIDIA | `cuda-cuda12`、`cuda-cuda13` | 支持 | - | [QWEN36.md](../docs/QWEN36.md) |
+| Windows 上的 NVIDIA | `cuda-cuda12`、`cuda-cuda13` | 支持 | - | [QWEN36.md](QWEN36.md) |
+| Linux 上的 NVIDIA | `cuda-cuda12`、`cuda-cuda13` | 支持 | - | [QWEN36.md](QWEN36.md) |
 | NVIDIA DGX Spark | `cuda-cuda13` | 有包、未测试 | 引擎包是同一个；没有页面记载 Qwen3.6 在 Spark 上的运行。 | - |
-| Windows 上的 AMD | `hip-rdna2`、`hip-rdna3`、`hip-rx9070` | 支持 | - | [QWEN36.md](../docs/QWEN36.md) |
-| Linux 上的 AMD | `hip-halo`、`hip-rx6000`、`hip-rx7900`、`hip-rx9070` | 支持 | - | [QWEN36.md](../docs/QWEN36.md) |
-| Linux 上的 Intel Arc | 无 | 不能运行 | Intel Arc 引擎不跑这一家族（[QWEN36.md](../docs/QWEN36.md)）。 | - |
-| Windows 上的 Intel Arc | 无 | 不能运行 | Intel Arc 引擎不跑这一家族（[QWEN36.md](../docs/QWEN36.md)）。 | - |
-| Apple silicon | 无 | 不能运行 | Mac 引擎不跑这一家族（[QWEN36.md](../docs/QWEN36.md)）。 | - |
+| Windows 上的 AMD | `hip-rdna2`、`hip-rdna3`、`hip-rx9070` | 支持 | - | [QWEN36.md](QWEN36.md) |
+| Linux 上的 AMD | `hip-halo`、`hip-rx6000`、`hip-rx7900`、`hip-rx9070` | 支持 | - | [QWEN36.md](QWEN36.md) |
+| Linux 上的 Intel Arc | 无 | 不能运行 | Intel Arc 引擎不跑这一家族（[QWEN36.md](QWEN36.md)）。 | - |
+| Windows 上的 Intel Arc | 无 | 不能运行 | Intel Arc 引擎不跑这一家族（[QWEN36.md](QWEN36.md)）。 | - |
+| Apple silicon | 无 | 不能运行 | Mac 引擎不跑这一家族（[QWEN36.md](QWEN36.md)）。 | - |

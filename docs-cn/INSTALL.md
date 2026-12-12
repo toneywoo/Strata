@@ -24,7 +24,7 @@
 | Linux x86-64 带 Intel Arc | [Intel Arc 指南](INTEL_ARC.md)；安装驱动/计算运行时并核对模型准备要求 |
 | Apple Silicon Mac，macOS 15 或更新 | [Mac 指南](MAC.md)。macOS 15 受支持；在它上面 Qwen 引擎读提示词更慢（我们的测量约 10 倍），因为一个 macOS 26 的特性是关着的。Intel Mac 不受 Mac 包支持。 |
 | AMD Ryzen AI Max / Strix Halo | [Strix Halo 指南](STRIX_HALO.md) |
-| NVIDIA DGX Spark（Linux ARM64） | [DGX Spark 指南](../docs/DGX_SPARK_LINUX.md)。用 Terminal；ARM64 Linux 没有桌面应用。 |
+| NVIDIA DGX Spark（Linux ARM64） | [DGX Spark 指南](DGX_SPARK_LINUX.md)。用 Terminal；ARM64 Linux 没有桌面应用。 |
 
 内存与磁盘需求取决于**模型、量化、上下文与启用的功能**。核对
 [哪个模型放得下](MODELS.md#按内存挑选)；下载体积不等于内存占用。统一内存只计一次。
@@ -102,7 +102,7 @@ strata launch --stop
 
 若一个模型已经以不同设置在跑，加 `--restart` 替换那次运行；单用 `--yes` 不会
 重启它。重启会打断当前回答。见[全部启动选项](TERMINAL_LAUNCH.md)、
-[Terminal 高级命令](TERMINAL.md)与[智能体安装](../docs/AI_SETUP.md)。
+[Terminal 高级命令](TERMINAL.md)与[智能体安装](AI_SETUP.md)。
 
 ## 更新
 

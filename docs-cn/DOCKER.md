@@ -109,7 +109,7 @@ Strata 按整台电脑的 RAM 规划并加载几十 GB。
 
 Strata 的下载器为 NVIDIA 与 AMD 卡准备文件。对 Arc 卡，容器**使用已准备好的模型文件**：你挂载的文件夹里的
 模型 GGUF 文件（`-v /srv/gguf/IQ3_S:/models:ro` 与 `-e MODEL_PATH=/models`），以及数据卷里（`/data/Strata-data/packs/<model>`
-与 `/data/Strata-data/mtp/rt`，由这台或另一台电脑上的 Intel 安装器做好，见 [INTEL.md](../docs/INTEL.md)）的准备包与 MTP
+与 `/data/Strata-data/mtp/rt`，由这台或另一台电脑上的 Intel 安装器做好，见 [INTEL.md](INTEL.md)）的准备包与 MTP
 层。没有它们，容器会告诉你缺哪个文件并停止。容器内不会为 Arc 下载或准备任何东西。Arc B 系列卡（xe 驱动）
 从 GGUF 文件流式读取专家，所以 GGUF 文件夹应该放在快的 SSD 上。
 
@@ -394,7 +394,7 @@ Terminal（Python 3.12 与锁定的包，仅在构建时获取），然后在包
 把它排除。CUDA 12 读图器在 2026-11-15 于 Tesla P40（sm_61、驱动 580.178.04）上检查过：用 `--tower own` 它在卡上
 加载并以 12.6 s 读了一张 1,024-token 图片，2026-11-16 又在 Tesla P100（sm_60）与 Tesla V100（sm_70）上，
 那个镜像还服务了一个模型并经它的 API 回答了一张图片。AMD 与 Intel 的源码构建见 [AMD_HIP.md](AMD_HIP.md)
-与 [INTEL.md](../docs/INTEL.md)；然后用 `tools/packaging/package_engine.py` 打包结果并使用 `tools/docker/build.sh`。
+与 [INTEL.md](INTEL.md)；然后用 `tools/packaging/package_engine.py` 打包结果并使用 `tools/docker/build.sh`。
 
 ## 发布镜像（维护者）
 

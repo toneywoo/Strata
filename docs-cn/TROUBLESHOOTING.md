@@ -178,7 +178,7 @@ strata launch --family qwen --model q2_0 --context 32k --mtp off
 （有人选了"No"，或引擎没有图片读取器）。在应用里或 `strata launch` 的 Pictures 一步
 把图片打开（`--vision on|gpu|cpu`）；源码检出里带 `--vision yes` 重跑安装
 （或 `--vision gpu` / `--vision cpu`）。凡模型能读图片的地方图片默认开，
-`--vision off`（源码安装：`--vision no`）关掉它们；这与选装的[图像生成](../docs/IMAGES.md)
+`--vision off`（源码安装：`--vision no`）关掉它们；这与选装的[图像生成](IMAGES.md)
 不同。读取器在显存 24 GB 以下跑 CPU、24 GB 起在卡上跑（NVIDIA 与 AMD 卡）。
 要几秒的图片（8 核上 300 图片 token 约 3 秒，token 更多更久）是编码器在 CPU 上读；
 `--vision gpu`（NVIDIA 与 AMD，约 1.4 GB 显存）把它做到 0.1-0.5 秒。AMD 上卡的

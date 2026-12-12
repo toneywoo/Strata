@@ -4,7 +4,7 @@
 
 Strata 在 Linux 上经由 SYCL（Intel oneAPI）后端在 Intel Arc 卡上运行（Windows 上 `strata-inkling` 有原生支持）。
 这一页给带 Arc A 系列（Alchemist）或 B 系列（Battlemage）卡的人。它覆盖发布版 Terminal 路线、你需要的东西、
-如何从源码构建引擎，以及测过哪些卡。这个移植的工作流与测量在 [INTEL.md](../docs/INTEL.md)。
+如何从源码构建引擎，以及测过哪些卡。这个移植的工作流与测量在 [INTEL.md](INTEL.md)。
 
 移植由 maxfridbe 在 [#423](https://github.com/Niko1221/Strata/pull/423) 中完成。代码在 `sycl/` 与
 `engine/src/inkling2/sycl/`。Intel Arc 自 0.1.40.2 起是官方平台。维护者在 Arc Pro B70（32 GB）、两张 Arc Pro B65
@@ -39,7 +39,7 @@ strata launch --model-path /path/to/the/gguf/folder
 组里（`strata doctor` 会说明）。它在 Arc A750 上测过，0.2.10 时又在两张 Arc Pro B65 上测过。包由
 `tools/packaging/build_sycl_linux.sh` 构建。
 
-源码与容器工作流（[INTEL.md](../docs/INTEL.md#setup)）仍然存在，供你自己构建引擎；Terminal 不需要它。
+源码与容器工作流（[INTEL.md](INTEL.md#设置)）仍然存在，供你自己构建引擎；Terminal 不需要它。
 
 Docker：现成的镜像是 `ghcr.io/niko1221/strata:0.2.3-sycl`，只为带 Linux Intel
 引擎包的发布版发布。否则[自己构建镜像](DOCKER.md#自行构建)。镜像需要已准备好的模型文件
@@ -51,7 +51,7 @@ Docker：现成的镜像是 `ghcr.io/niko1221/strata:0.2.3-sycl`，只为带 Lin
   Level Zero。在 Ubuntu 上：`intel-opencl-icd libze1 libze-intel-gpu1`，或遵循 Intel 的
   [客户端 GPU 指南](https://dgpu-docs.intel.com/driver/client/overview.html)。
 - **CPU 与模型文件夹。**CPU 不需要 AVX-512。Ryzen 3000-5000 或 Intel Core 12-14 代
-  就能用 AVX2 跑装不进卡的专家（在 A750 配 Ryzen 5 5600X 上测得，[INTEL.md](../docs/INTEL.md)）。这适用于
+  就能用 AVX2 跑装不进卡的专家（在 A750 配 Ryzen 5 5600X 上测得，[INTEL.md](INTEL.md)）。这适用于
   含 `native_experts.txt` 的模型文件夹（IQ3_XXS、IQ3_S、NVFP4、Unsloth）。较旧的 Q2_0 文件夹没有这个文件，
   它的 CPU 内核需要 AVX-512。用那个文件夹时，引擎会报 "this CPU cannot run the expert kernel" 停下，
   且 `strata doctor` 会在启动前警告。用 `strata setup`（或 `terminal/tools/iq_pack.py`）重新构建模型文件夹即可修复。
@@ -81,14 +81,14 @@ docker run --rm -u $(id -u):$(id -g) -v "$PWD/..:/work" -e AOT=bmg-g31 -e REPO=/
     -e BUILD_DIR=/work/$H/build-sycl-aot strata-sycl-dev "cd /work/$H && bash engine/sycl/tools/build.sh strata"
 ```
 
-`--pull` 很重要：[INTEL.md](../docs/INTEL.md#how-to-build-it) 说明了原因。然后运行 `./setup.sh --backend sycl`。
+`--pull` 很重要：[INTEL.md](INTEL.md#如何构建) 说明了原因。然后运行 `./setup.sh --backend sycl`。
 不要手动运行
 `python3 engine/sycl/setup_intel.py`：在 Ubuntu 上它会因 `externally-managed-environment` 失败；`setup.sh` 在它自己的
 `.venv` 里运行它。
 
 ## 不用 Docker 构建
 
-这是为手动运行而构建引擎（[INTEL.md](../docs/INTEL.md#how-to-run-it-by-hand)）。`setup` 本身用 Docker 构建。
+这是为手动运行而构建引擎（[INTEL.md](INTEL.md#如何手动运行)）。`setup` 本身用 Docker 构建。
 从 Intel 的 apt 仓库安装 oneAPI：
 
 ```sh
@@ -126,10 +126,10 @@ cmake --build build-sycl --target strata
 
 设置接着运行 `engine/sycl/setup_intel.py`，它在 sysfs 里找到 Arc、用你构建的 SYCL 引擎、写入
 配置与 `run-<model>.sh`。在小于 12 GB 的卡或 `i915` 卡（A 系列）上，它写入小卡配置
-（[INTEL.md](../docs/INTEL.md#arc-a750-and-the-other-alchemist-cards)）。它按常规方式下载并打包模型。Windows 没有
+（[INTEL.md](INTEL.md#arc-a750-与其他-alchemist-卡)）。它按常规方式下载并打包模型。Windows 没有
 路径：Windows 上的 `setup --backend sycl` 会停下并指向这里。
 
-Arc 上要紧的事情（细节在 [INTEL.md](../docs/INTEL.md)）：
+Arc 上要紧的事情（细节在 [INTEL.md](INTEL.md)）：
 
 - **不要要超过卡上显存的量。**在 `xe` 驱动上，超出显存的分配可能把缓冲区推入内存，直到
   机器耗尽内存并停滞。留出约 1.5 GB 空闲。
@@ -157,7 +157,7 @@ Arc 上要紧的事情（细节在 [INTEL.md](../docs/INTEL.md)）：
   `build-sycl-aot/strata` 或做这件事的 `engine/sycl/serve/server_intel.py`。Ubuntu 上普通用户不在 `render` 组里，
   这时 `sycl-ls` 只显示 CPU。
 - `STRATA_VERIFY_NO_HOST=1`（由 `strata-sycl.sh` 设置，除非配置的 `"env"` 另有说明）在部分
-  专家不在显存里的 `xe` 卡上是必需的，在 `i915` A 系列上则不设（[INTEL.md](../docs/INTEL.md)）。配置的 `"env"` 块以及
+  专家不在显存里的 `xe` 卡上是必需的，在 `i915` A 系列上则不设（[INTEL.md](INTEL.md)）。配置的 `"env"` 块以及
   服务器环境里任何 `STRATA_*`、`ONEAPI_*`、`UR_*`、`IGC_*`、`SYCL_*` 或 `ZES_*` 变量都经
   `strata-sycl.sh` 到达引擎。
 
@@ -167,14 +167,14 @@ Arc 上要紧的事情（细节在 [INTEL.md](../docs/INTEL.md)）：
 
 | 谁 | 硬件 | 结果 | 报告于 |
 | --- | --- | --- | --- |
-| 移植作者 | Arc Pro B70 32 GB，Ubuntu 24.04，0.1.31-sycl | Coder IQ1_M：70-78 tok/s decode，约 790 tok/s 提示词；IQ2_XS：51-64 tok/s；256K 上下文 | #423，[INTEL.md](../docs/INTEL.md) |
+| 移植作者 | Arc Pro B70 32 GB，Ubuntu 24.04，0.1.31-sycl | Coder IQ1_M：70-78 tok/s decode，约 790 tok/s 提示词；IQ2_XS：51-64 tok/s；256K 上下文 | #423，[INTEL.md](INTEL.md) |
 | 社区 | 2x Arc Pro B70，`--layer-split` | Flash-Next IQ3_XXS 66 tok/s decode，394 tok/s 提示词 | #423 |
 | 社区 | Arc Pro B50 16 GB | Coder IQ1_M 约 23 tok/s，IQ2_XS 约 25-27 tok/s，最高 128K | #423 |
 | 社区 | Arc B580 12 GB，WSL2 | IQ2_XS 约 21 tok/s，Coder 约 15 tok/s；也见到过设备丢失 | #423 |
 | 社区 | 2x Arc Pro B60 24 GB，`--layer-split`，Ryzen 5 5600，64 GB，每卡 PCIe 3.0 x8 | Coder IQ1_M：56.6 tok/s decode，428 tok/s 提示词（2,129 token）；Flash-Next IQ2_XS：58.6-61.3 tok/s decode，436 tok/s 提示词；全部专家在显存；8K 上下文 | [报告](../docs/bench-results/2026-10-04-community-2x-arc-pro-b60/README.md) |
 | 社区 | 单张 Arc Pro B60 24 GB | Coder IQ1_M，12,288 名专家中 4,042 名镜像在内存：11.9 tok/s decode | 同上 |
-| 维护者 | Arc Pro B70 32 GB（xe），0.1.40.2 及以后 | Flash-Next IQ3_S，24.6k 名专家中 11.5k 常驻：10 条提示词门槛通过，4K token 上提示词 980-1,000 tok/s，decode 30（散文）到 41（代码）tok/s | [INTEL.md](../docs/INTEL.md#arc-pro-b70-with-a-model-that-does-not-fit-flash-next-iq3_s) |
-| 维护者 | Arc A750 8 GB（i915） | Flash-Next IQ3_XXS 约 10-19 tok/s decode | [INTEL.md](../docs/INTEL.md#arc-a750-and-the-other-alchemist-cards) |
+| 维护者 | Arc Pro B70 32 GB（xe），0.1.40.2 及以后 | Flash-Next IQ3_S，24.6k 名专家中 11.5k 常驻：10 条提示词门槛通过，4K token 上提示词 980-1,000 tok/s，decode 30（散文）到 41（代码）tok/s | [INTEL.md](INTEL.md#arc-pro-b70-配一个装不下的模型flash-next-iq3_s) |
+| 维护者 | Arc A750 8 GB（i915） | Flash-Next IQ3_XXS 约 10-19 tok/s decode | [INTEL.md](INTEL.md#arc-a750-与其他-alchemist-卡) |
 | 维护者 | 2x Arc Pro B65 32 GB（xe），0.2.8 | Flash-Next IQ3_S，每名专家都在显存，JIT 包构建：decode 71-83 tok/s（聊天、JSON、代码），4K / 8K / 16K 上提示词 1,261 / 1,511 / 1,628 tok/s | 上面那条要点 |
 
 `xe` 上的两张卡（2x Arc Pro B70，IQ3_S，0.1.44）：`--layer-split auto` 选了约 11 tok/s 的拆分，而
@@ -183,7 +183,7 @@ Arc 上要紧的事情（细节在 [INTEL.md](../docs/INTEL.md)）：
 **没人测过的：**`engine/sycl`（`strata` Qwen 引擎）在 Windows 上原生运行、当前引擎的 WSL2 Arc、
 Arc B390 之外的 Intel 集成 GPU
 （见 [Integrated Arc GPUs](#integrated-arc-gpus-lunar-lake-xe2-and-panther-lake-xe3)），以及 Battlemage 卡上带 GPU
-读取器的图片。图片在 A750 上可用（默认开启，在 CPU 上读）。见 [INTEL.md](../docs/INTEL.md#pictures-on-an-arc)。
+读取器的图片。图片在 A750 上可用（默认开启，在 CPU 上读）。见 [INTEL.md](INTEL.md#arc-上的图片)。
 
 ## Integrated Arc GPUs: Lunar Lake (Xe2) and Panther Lake (Xe3)
 

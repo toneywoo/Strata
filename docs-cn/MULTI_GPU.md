@@ -158,7 +158,7 @@ strata serve: layer split: layers 0-18 (CUDA0), 19-47 (CUDA1), one hand-off per 
 **常驻内存模式在拆分上也能用。**`--resident-experts`（低内存模式）把任何
 卡的缓存持有的专家从内存拷贝里排除。自适应换页把被逐出的专家从拥有其层的卡
 拷回内存。内存预算
-（`--resident-budget-gib`）在拆分上同样有效（[UNSLOTH_Q4.md](../docs/UNSLOTH_Q4.md)）。用 `--pcie-frac 0 --adapt-every 0` 时，
+（`--resident-budget-gib`）在拆分上同样有效（[UNSLOTH_Q4.md](UNSLOTH_Q4.md)）。用 `--pcie-frac 0 --adapt-every 0` 时，
 拆分在两种模式下的贪婪输出相同。
 
 **WDDM 下（Windows 与 WSL2）**多 GPU 运行时只有 8 GiB 的专家 arena 被锁页；其余经
@@ -243,7 +243,7 @@ models**。卡列表随后会说明已加载的模型用哪张卡（"In use by .
 - 每张卡都需要计算能力 7.5（RTX 20 或更新），除非你为旧卡选择性开启 CUDA 12 引擎。
 - 跨卡工作：图片（`--vision`）、控制向量、KV 流式读取（`--kv-resident`）与提示词中途检查点
   （`--prompt-cache-every`）。每张卡保留它自己那份。
-- 较旧的 helper-GPU 缓存（`--expert-cache-device1..3`，[SECOND_GPU.md](../docs/SECOND_GPU.md)）接管
+- 较旧的 helper-GPU 缓存（`--expert-cache-device1..3`，[SECOND_GPU.md](SECOND_GPU.md)）接管
   没有任何程运行的可见 GPU。
   弱的 helper 可能让解码更慢，因为它每层的往返比 CPU 池算那些专家要花更多。
 - `--mmap-experts` 需要规范包（`experts.bin`）；原生（IQ）包会在启动时说明。

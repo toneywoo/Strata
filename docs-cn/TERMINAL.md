@@ -110,7 +110,7 @@ strata serve --profile four-gpu --ready-file /absolute/path/strata-ready.json
 
 `strata serve` 是前台形式：Ctrl+C、关闭终端、`kill` 与被杀的父进程都结束服务器及其引擎。
 `strata runtime start` 是后台形式：一个在终端关闭后继续服务、直到 `strata runtime stop` 的服务
-（`strata runtime cleanup` 结束一个丢失的所有者留下的东西）。每种结束方式及其在每个 OS 上做什么，见 [CLOSING.md](../docs/CLOSING.md)。
+（`strata runtime cleanup` 结束一个丢失的所有者留下的东西）。每种结束方式及其在每个 OS 上做什么，见 [CLOSING.md](CLOSING.md)。
 
 对一个已保存的 profile，一个仅所有者的本地主机可以让服务器保持运行并提供可重复的重跑命令：
 

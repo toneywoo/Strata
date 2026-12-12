@@ -37,7 +37,7 @@ Linux 上的源码检出（[SOURCE_INSTALL.md](SOURCE_INSTALL.md#amd-卡)）：
 | RX 7600 XT | gfx1102 | 报告能用、未验证 |
 | RX 6800 / 6900 系列、RX 6700 XT | gfx1030、gfx1031 | 有包、没在真实卡上测过（[RDNA2](#rdna2-gfx1030)） |
 | Ryzen AI Max（Strix Halo） | gfx1151 | [STRIX_HALO.md](STRIX_HALO.md) |
-| Radeon 780M / 760M | gfx1103 | Linux、选择性开启构建：[RADEON_780M.md](../docs/RADEON_780M.md) |
+| Radeon 780M / 760M | gfx1103 | Linux、选择性开启构建：[RADEON_780M.md](RADEON_780M.md) |
 | Instinct MI50 / MI60、Radeon VII | gfx906 | 源码构建、社区测过（[gfx906](#gfx906-instinct-mi50--mi60-radeon-vii-wave64-built-from-source)） |
 
 Strix Point（890M / 880M，gfx1150）与 Krackan（860M / 840M，gfx1152）被命名但设置不支持。RDNA1（gfx1012）
@@ -133,7 +133,7 @@ Monitor 从 Linux sysfs 显示卡的负载、显存、温度与功率。
 
 - **检测：**设置读 Windows 列出的显示适配器。集成 Radeon 被列为不支持，Strix Halo 除外
   （[STRIX_HALO.md](STRIX_HALO.md)）。Phoenix / Hawk Point（780M / 760M）在 Windows 上不支持；在 Linux 上
-  有选择性开启的构建（[RADEON_780M.md](../docs/RADEON_780M.md)）。
+  有选择性开启的构建（[RADEON_780M.md](RADEON_780M.md)）。
 - **HIP 运行时：**引擎文件夹带着自己的 `amdhip64_7.dll` 与 `amd_comgr.dll`，因为 Windows 先找程序文件夹、
   再找 System32，而一些 AMD 驱动在 System32 里装的 `amdhip64_7.dll` 会让捆绑的库崩溃。引擎日志指名它加载的
   运行时（`strata generate: HIP runtime ...`）。
@@ -236,7 +236,7 @@ ctest --test-dir build-hip --output-on-failure --timeout 60 -E '^(ple_parity|pla
 
 ## 模型与服务配置
 
-用现有工具准备一个受支持的模型包及其 MTP 运行时。OrcaRouter IQ3_XXS 请遵循[兼容性转换](../docs/ORCA.md)。
+用现有工具准备一个受支持的模型包及其 MTP 运行时。OrcaRouter IQ3_XXS 请遵循[兼容性转换](ORCA.md)。
 给 `terminal/tools/iq_pack.py` 命令加 `--experts-bin`：mmap 需要包的 `experts.bin`，默认的 native 打包不产生
 它、且用更多磁盘。每个模型的包与分词器放在一起。
 
@@ -254,7 +254,7 @@ build-hip/strata --serve \
 ```
 
 `--serve` 是引擎的内部 token 协议。要为浏览器或 OpenAI API，把这些参数放进
-[服务器 JSON 示例](../docs/ORCA.md#local-server)的 `args` 数组、把 `exe` 设为 `build-hip/strata`，并使用匹配
+[服务器 JSON 示例](ORCA.md#本地服务器)的 `args` 数组、把 `exe` 设为 `build-hip/strata`，并使用匹配
 包的 `tokenizer` 目录：
 
 ```sh
@@ -489,7 +489,7 @@ Strix Halo 有单独的速度开关（[STRIX_HALO.md](STRIX_HALO.md)）。
 旧路径不同；一块带相同内核的 R9700 上 teacher-forced KL 为 0.0003 到 0.0014。
 
 **780M 在一些固件上重置它的 GPU。**在当前的 Ubuntu 固件（gc 11.0.1 MES）上，当内核在带屏障的内核运行时
-逐出进程的 GPU 队列，可能跟着一次 GPU 重置（[RADEON_780M.md](../docs/RADEON_780M.md)）。提示词集不是它的
+逐出进程的 GPU 队列，可能跟着一次 GPU 重置（[RADEON_780M.md](RADEON_780M.md)）。提示词集不是它的
 原因。`STRATA_ARENA_PIN_GIB=none` 缩短了逐出时间但没有阻止重置、还花掉 1-4% 速度，所以它不是默认。更新的
 `linux-firmware` 是可能的治愈，且是一次主机改动。
 
@@ -553,7 +553,7 @@ Windows 收益最大，因为那里每次 GPU 提交成本更高，把缺失专�
 数据：[2026-11-14-rdna2-pcie-auto](../docs/bench-results/2026-11-14-rdna2-pcie-auto/README.md)。
 
 在 16 GB 卡上保留 `--pcie-frac` 与 `--adapt-every` 的默认值；
-[AMD_HIP_PERFORMANCE.md](../docs/AMD_HIP_PERFORMANCE.md) 里的 7900 XTX 值在 RX 6900 XT 上花掉 8.6 与 13.6
+[AMD_HIP_PERFORMANCE.md](AMD_HIP_PERFORMANCE.md) 里的 7900 XTX 值在 RX 6900 XT 上花掉 8.6 与 13.6
 tok/s。
 
 > **Measured on:** RX 6900 XT 16 GB（gfx1030）、i7-13700KF、63 GB RAM、NixOS、ROCm 7.2.3、引擎 0.1.30、
@@ -576,7 +576,7 @@ tok/s。
 | gfx1031、RX 6700 XT 12 GB（#524、#1027） | 设置认识它（`gfx103X-all` wheels、未验证）。ROCm 7.2.4 上的 IQ2_XS：decode 30-32 tok/s、提示词约 300 tok/s、6 个大海捞针 6 中。`build_windows.bat` 的默认列表包含它。 |
 | RX 6800M 12 GB、Windows、自建（#915、#1078） | Q2_0：decode 9-27 tok/s、提示词 50-114 tok/s；31 GB RAM 下专家从磁盘流式读取 |
 | gfx1030、Radeon Pro V620 32 GB、Windows 11 | Windows 称它 "AMD Radeon Pro V620"，没有名字规则映射它；设置与 Control 把它的 PCI id 0x73A1 读作 gfx1030。Ryzen 7 7840HS、62 GB RAM、驱动 32.0.12033.5037、卡挂在 2.8 GB/s 的主机到设备链路上（引擎的 PCIe 探测）。GSQ-RCO IQ2_XS、`--max-context 262144 --kv k8v4 --kv-resident 32768`、MTP 带 `--spec 4 --spec-min-p 0.5`、`--conversation-cache-mib 23000`、一个速度投影控制向量（`--cvec-mode project`）。引擎 0.1.41：decode 47-60 tok/s、43K-118K token 提示词 308-324 tok/s。引擎 0.1.44.1：decode 39-55 tok/s；20K-token 提示词 395 tok/s；带 `STRATA_HIP_PROMPT_F16=1` 时 44K 与 46K token 提示词 650 与 534 tok/s。从服务器日志读取、不是基准运行 |
-| gfx1032、RX 6600 / 6600 XT / 6650 XT（#1375） | 未验证。在 0.2.16 起的现成 RX 6000 引擎里（构建过、没在真实 RX 6600 上测过）。一块 RX 6650 XT 8 GB（Fedora、ROCm 7.1.1）为 gfx1032 构建引擎并端到端服务了一个模型；没有 parity 或 KL 运行。在 Windows 下作为 RX 6800 的 helper 专家 GPU 运行过（[SECOND_GPU.md](../docs/SECOND_GPU.md)）：decode 比 6800 单独高 +8-18%。 |
+| gfx1032、RX 6600 / 6600 XT / 6650 XT（#1375） | 未验证。在 0.2.16 起的现成 RX 6000 引擎里（构建过、没在真实 RX 6600 上测过）。一块 RX 6650 XT 8 GB（Fedora、ROCm 7.1.1）为 gfx1032 构建引擎并端到端服务了一个模型；没有 parity 或 KL 运行。在 Windows 下作为 RX 6800 的 helper 专家 GPU 运行过（[SECOND_GPU.md](SECOND_GPU.md)）：decode 比 6800 单独高 +8-18%。 |
 | gfx1150、Radeon 890M（#1217） | 作为未验证目标构建并运行。MINISFORUM N5 PRO、96 GB、TheRock ROCm 7.14.1、IQ3_XXS：plain hipBLAS 上 decode 15-19 tok/s、提示词 125-130 tok/s，带 `gfx1150-hipblaslt-100401.txt` 快 1.5-1.7x。设置不为它安装：用 `-DCMAKE_HIP_ARCHITECTURES=gfx1150` 构建并把 `STRATA_HIPBLASLT_TUNING` 指向该表。[报告](../docs/bench-results/2026-10-07-community-gfx1150/README.md)。 |
 | gfx1152、Radeon 860M / 840M（#1625） | 带一条警告构建；可移植内核；没有报告；设置不为它安装 |
 
@@ -886,7 +886,7 @@ gfx1010 重新编译可移植循环（`-DSTRATA_GFX1012_PORTABLE_DOT=ON` 相同�
 **最初的后端验证（PR #94、引擎 0.1.20、RX 7900 XTX、Ryzen 9 7950X3D、64 GiB、ROCm 7.1）。**25 个注册测试
 在 2026-09-29 通过。一次带 mmap、专家 profile、自动缓存与 MTP 的真实 GSQ-RCO IQ3_XXS 服务器冒烟通过了四个
 请求；缓存放了 11,142 个专家（18.08 GiB）。简短检查、不是基准。当前证据：
-[AMD_HIP_PERFORMANCE.md](../docs/AMD_HIP_PERFORMANCE.md)。
+[AMD_HIP_PERFORMANCE.md](AMD_HIP_PERFORMANCE.md)。
 
 **MI50（gfx906）、这个构建从中分出的版本（0.1.30 / 0.1.33 上的构建）。**2x MI50 16 GB（各 85 W）、Xeon
 E5-2666 v3、32 GB、Coder IQ1_M、131,072 上下文、`--kv int8 --kv-resident 32768 --layer-split 27 --prefill

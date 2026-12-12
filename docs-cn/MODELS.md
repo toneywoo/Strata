@@ -100,7 +100,7 @@ MTP 草稿层（约 6 GB，开图片再多 1 GB）。
 
 - **AMD：** `strata-vision-hip` 是卡的读取器。它起不来时 Strata 用 CPU 读取器（[AMD_HIP.md](AMD_HIP.md)）。
 - **Mac：** 图片在 GPU 上跑（[MAC.md](MAC.md)）。
-- **Intel Arc：** 24 GB 或更多的 Arc 保留 CPU 读取器、除非你传 `--vision gpu`。Battlemage 卡（B580、B70）图片默认关、直到你传 `--vision on`（[INTEL.md](../docs/INTEL.md)）。
+- **Intel Arc：** 24 GB 或更多的 Arc 保留 CPU 读取器、除非你传 `--vision gpu`。Battlemage 卡（B580、B70）图片默认关、直到你传 `--vision on`（[INTEL.md](INTEL.md)）。
 
 更多：[图像](../docs/DETAILS.md#images-vision)。
 
@@ -147,8 +147,8 @@ strata launch --family swift --model IQ2_XS
 | **Q8_0** | 188 GB | 120 GiB | 约 136 GB | 100%（参照） |
 
 作为对比，IQ3_S 有 87.7% 的时间与 Q8_0 顶 token 相同。质量数字、速度界与
-NVIDIA、AMD、Intel 的细节在 [QUANTS.md](../docs/QUANTS.md)；文件在
-[UD-Q4_K_XL](../docs/UNSLOTH_Q4.md) 与 [UD-Q6_K_XL](../docs/UNSLOTH_Q6.md) 里描述。
+NVIDIA、AMD、Intel 的细节在 [QUANTS.md](QUANTS.md)；文件在
+[UD-Q4_K_XL](UNSLOTH_Q4.md) 与 [UD-Q6_K_XL](UNSLOTH_Q6.md) 里描述。
 旧的 AMD 速度在 [History](#history--older-measurements)。
 
 ```sh
@@ -176,7 +176,7 @@ n-gram 表。内存数字是显存加内存的总量。
 
 Gyro 跑在 NVIDIA 与 AMD（实验性）、Linux 上的 Intel Arc、以及 Apple Silicon Mac 上。
 它读图片。在 RTX 3060 12 GB 与一块 R9700 上，Gyro-M 解码比 Q2_0 慢 16 到 21%。
-细节、测量与致谢：[GYRO.md](../docs/GYRO.md)。Intel Arc：[INTEL_ARC.md](INTEL_ARC.md)。
+细节、测量与致谢：[GYRO.md](GYRO.md)。Intel Arc：[INTEL_ARC.md](INTEL_ARC.md)。
 Mac：[MAC.md](MAC.md#gyro-s-与-gyro-magentionai-的-trellis-专家)。
 
 ```sh
@@ -197,14 +197,14 @@ strata launch --family gyro --model Gyro-S
 
 三个都要约 80 GB 内存才能把每个专家留在内存里，都只跑 NVIDIA 卡、都读图片。
 RTX 50 卡有 FP4 张量核；其他 NVIDIA 卡以 8 位精度跑 NVFP4。细节与测量：
-[NVFP4.md](../docs/NVFP4.md)。
+[NVFP4.md](NVFP4.md)。
 
 **NVFP4-QAD** 是 NVIDIA 的 [Qwen3.8-Flash-Next-FP4-Local](https://huggingface.co/nvidia/Qwen3.8-Flash-Next-FP4-Local)，
 为 4 位专家重训（量化感知蒸馏）。安装原样下载 NVIDIA 的文件（102 GB）、在你的电脑上
 一次性把它们变成 Strata 包（20 到 40 分钟，运行期间多占约 110 GB 磁盘；那 102 GB
 之后可以删）。Strata 不再分发 NVIDIA 的权重。图片用原始模型的读取器文件，
 安装随它下载。许可证：NVIDIA Open Model Agreement 与 Qwen 的 Community License。
-更多：[NVFP4.md](../docs/NVFP4.md#nvidias-fp4-local-checkpoint)。
+更多：[NVFP4.md](NVFP4.md#nvidia-的-fp4-local-checkpoint)。
 
 ```sh
 strata launch --family nvfp4 --model NVFP4
@@ -212,7 +212,7 @@ strata launch --family nvfp4 --model NVFP4
 
 ### OrcaRouter Uncensored IQ3_XXS
 
-**OrcaRouter 的 Flash-Next Uncensored IQ3_XXS** 见[手动兼容安装](../docs/ORCA.md)。
+**OrcaRouter 的 Flash-Next Uncensored IQ3_XXS** 见[手动兼容安装](ORCA.md)。
 它需要一次显式的打包转换、不是安装器菜单选项。
 
 ## Qwen3.6-35B-A3B
@@ -245,7 +245,7 @@ experts` 失败。下面的解码表测自一块 32 GB 显存的 Radeon AI PRO R
 | Radeon AI PRO R9700（32 GB） | 117.8 token/s |
 | RTX 3060（12 GB），大多数专家在 CPU | 59.7 token/s |
 
-图片、并行请求、完整测量与限制：[QWEN36.md](../docs/QWEN36.md)。
+图片、并行请求、完整测量与限制：[QWEN36.md](QWEN36.md)。
 
 ```sh
 strata launch --family qwen36 --model UD-Q4_K_XL
@@ -485,7 +485,7 @@ Anthropic messages 的 `thinking` 内容块、Responses API 带 `reasoning_text`
 - RTX 5070 电脑上旧的 NVIDIA `--calibrate` 运行把 Coder 速度提了 7%。
 
 **在以下环境测得：** AMD Radeon AI PRO R9700（32 GB）、Unsloth 文件、0.1.45.3 之前的
-引擎（条件在 [QUANTS.md](../docs/QUANTS.md)）。
+引擎（条件在 [QUANTS.md](QUANTS.md)）。
 
 | 尺寸 | 故事 | 代码 | 32K 提示词 |
 | --- | ---: | ---: | ---: |

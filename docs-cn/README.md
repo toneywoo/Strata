@@ -38,14 +38,14 @@
 - [贡献规则](../.github/CONTRIBUTING.md)
 - [社区基准](../docs/COMMUNITY_BENCHMARKS.md)与[标准基准协议](../docs/BENCHMARK_PROTOCOL.md)
 - [引擎如何工作](HOW_IT_WORKS.md)、[技术参考](../docs/DETAILS.md)与 [Terminal 参考](TERMINAL.md)
-- [KVA：后段的近似提示词处理（实验性、选装）](../docs/KVA.md)
+- [KVA：后段的近似提示词处理（实验性、选装）](KVA.md)
 - [应用开发](../app/host/README.md)与[打包](../tools/packaging/README.md)
 
 ## AI 工具与媒体
 
-- [为用户安装](../docs/AI_SETUP.md)
-- [经核实的事实、模型可用性与 API 参考](../docs/AI_REFERENCE.md)
-- [文章与视频](../docs/MEDIA_KIT.md)
+- [为用户安装](AI_SETUP.md)
+- [经核实的事实、模型可用性与 API 参考](AI_REFERENCE.md)
+- [文章与视频](MEDIA_KIT.md)
 - [面向智能体的仓库说明](../AGENTS.md)
 
 ## 哪套指令适用？

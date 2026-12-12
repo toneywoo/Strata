@@ -26,7 +26,7 @@ P100，并在它上面测试。其余每条路径都经过编译检查与单元�
 | Quadro M6000、GTX 900 系列（Maxwell） | 5.2 | 带 CUDA 12.x 的源码构建 | 选择性开启，一位报告者，[见下](#maxwell-sm_52)。没有原生半精度算术。不在现成的 CUDA 12 引擎里 |
 | Tesla P100 | 6.0 | CUDA 12 引擎 | `__dp4a` 被模拟（逐位精确）；BF16 投影走 fp32；七个调度开关默认开启（[见下](#tesla-p100-sm_60)）；选择性开启的 `STRATA_Q8_SM60=1`（[见下](#pascal-gp100q8_0-decode-内核选择性开启)） |
 | Tesla P40 / P4、GTX 10 系列 | 6.1 | CUDA 12 引擎 | BF16 投影走 fp32（那里 cuBLAS 没有 BF16 GEMM）；稠密权重由宽内核反量化；专家模式 8 与它自己的交错 matvec 表；选择性开启的 `STRATA_DENSE_F32=1`（[见下](#tesla-p40-sm_61测到了什么改了什么)） |
-| Tesla V100、Titan V | 7.0 | CUDA 12 引擎 | BF16 投影在 FP16 张量核心上；提示词注意力在 `mma.m8n8k4` 上；一个更精简的注意力内核。见 [NVIDIA_V100.md](../docs/NVIDIA_V100.md) |
+| Tesla V100、Titan V | 7.0 | CUDA 12 引擎 | BF16 投影在 FP16 张量核心上；提示词注意力在 `mma.m8n8k4` 上；一个更精简的注意力内核。见 [NVIDIA_V100.md](NVIDIA_V100.md) |
 | RTX 20（Turing） | 7.5 | **受支持**，现成引擎 | 选择性开启的 `STRATA_BF16_TC=1` 让 BF16 投影跑在 FP16 张量核心上 |
 
 一张卡需要足够的显存才有用。与所有卡一样，建议 12 GB 或更多。2 GB 的 GT 1030 也是计算能力 6.1，
@@ -144,7 +144,7 @@ BF16 投影的 FP16 路径在每个构建里，但默认只在 sm_75 以下运�
 | `STRATA_PROMPT_ATTN_OLD=1` | Volta | 关 | 提示词用 decode 内核而不是 Volta 内核。 |
 | `STRATA_ATTN_PRE75=0` | sm_70、gfx103x | 开 | 关掉 #540 注意力内核。`=1` 为另一块 wave32 AMD 卡打开它。 |
 
-[NVIDIA_V100.md](../docs/NVIDIA_V100.md) 有 V100 的构建、它的开关与校验测试。
+[NVIDIA_V100.md](NVIDIA_V100.md) 有 V100 的构建、它的开关与校验测试。
 
 ## Tesla P100 (sm_60)
 

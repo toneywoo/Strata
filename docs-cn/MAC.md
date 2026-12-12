@@ -157,7 +157,7 @@ table: ...`）。不带 `--rope-scaling` 时表是原始的，逐位相同。DFl
 
 ### Gyro-S 与 Gyro-M（agentionai 的 trellis 专家）
 
-Mac 引擎运行 [Gyro](../docs/GYRO.md)。被路由的专家是 Hadamard 旋转基下的 trellis 编码块
+Mac 引擎运行 [Gyro](GYRO.md)。被路由的专家是 Hadamard 旋转基下的 trellis 编码块
 （ggml 类型 TQ2_T、TQK6、TQK7），从发布的文件原样读取。内核在 `engine/metal/kernels/quant.metal`、`moe.metal` 与
 `moe_mm.metal`。设置把 Gyro-S 与 Gyro-M 与其他尺寸并列提供（`./setup.sh --family gyro --model Gyro-S`），绝不作为
 默认，并说明这个选择在你 Mac 内存上的风险。28.8 GB 的 n-gram 表在文件内、与其他包一样从 SSD
