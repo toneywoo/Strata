@@ -23,21 +23,21 @@
 | 硬件 | 指南 |
 | --- | --- |
 | NVIDIA RTX 20 / 30 / 40 / 50 | [安装](INSTALL.md#你需要什么) |
-| AMD Radeon（RX 与 AI PRO R9700） | [AMD / HIP](../docs/AMD_HIP.md) |
-| AMD Ryzen AI Max / Strix Halo | [Strix Halo](../docs/STRIX_HALO.md)、[Windows 上](../docs/STRIX_HALO_WINDOWS.md) |
-| Linux 上的 Intel Arc | [Intel Arc](../docs/INTEL_ARC.md) |
-| Apple Silicon | [Mac / Metal](../docs/MAC.md) |
-| 一块以上的 GPU | [多块 GPU](../docs/MULTI_GPU.md) |
-| 两块卡：一块读提示词、一块生成回答（选装） | [拆分服务](../docs/SPLIT_SERVE.md) |
-| 更老的 GPU | [实验性硬件](../docs/OLDER_GPUS.md) |
+| AMD Radeon（RX 与 AI PRO R9700） | [AMD / HIP](AMD_HIP.md) |
+| AMD Ryzen AI Max / Strix Halo | [Strix Halo](STRIX_HALO.md)、[Windows 上](STRIX_HALO_WINDOWS.md) |
+| Linux 上的 Intel Arc | [Intel Arc](INTEL_ARC.md) |
+| Apple Silicon | [Mac / Metal](MAC.md) |
+| 一块以上的 GPU | [多块 GPU](MULTI_GPU.md) |
+| 两块卡：一块读提示词、一块生成回答（选装） | [拆分服务](SPLIT_SERVE.md) |
+| 更老的 GPU | [实验性硬件](OLDER_GPUS.md) |
 
 ## 开发者与贡献者
 
-- [从源码检出构建或运行](../docs/SOURCE_INSTALL.md)
-- [Docker](../docs/DOCKER.md)
+- [从源码检出构建或运行](SOURCE_INSTALL.md)
+- [Docker](DOCKER.md)
 - [贡献规则](../.github/CONTRIBUTING.md)
 - [社区基准](../docs/COMMUNITY_BENCHMARKS.md)与[标准基准协议](../docs/BENCHMARK_PROTOCOL.md)
-- [引擎如何工作](../docs/HOW_IT_WORKS.md)、[技术参考](../docs/DETAILS.md)与 [Terminal 参考](../docs/TERMINAL.md)
+- [引擎如何工作](HOW_IT_WORKS.md)、[技术参考](../docs/DETAILS.md)与 [Terminal 参考](TERMINAL.md)
 - [KVA：后段的近似提示词处理（实验性、选装）](../docs/KVA.md)
 - [应用开发](../app/host/README.md)与[打包](../tools/packaging/README.md)
 

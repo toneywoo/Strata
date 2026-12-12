@@ -154,7 +154,7 @@ HTTPS 与 `Niko1221/Strata` 发布本身。这意味着什么、如何先读脚�
 
 **代码签名。** Windows 安装器还没有代码签名，所以 Windows 显示"Windows protected your
 PC"。签名与 Mac 构建的 Apple 公证在 `packaging/mac/` 里配置、在维护者的 Mac 上运行。
-未公证的 Mac 构建显示 macOS 的"已损坏"警告（[MAC.md](../docs/MAC.md)）。
+未公证的 Mac 构建显示 macOS 的"已损坏"警告（[MAC.md](MAC.md)）。
 
 **这些校验不覆盖什么。** 它们抓得住损坏或被掉包的下载、以及没人用发布 key 签过的源。
 若有人能发布 release（或持有签名 key）并发出有害的东西，它们保护不了你。

@@ -28,11 +28,11 @@
 | Windows 上的 NVIDIA | `cuda-cuda12`、`cuda-cuda13` | 支持 | - | [README](../README.md) 速度表；[DETAILS.md](../docs/DETAILS.md) |
 | Linux 上的 NVIDIA | `cuda-cuda12`、`cuda-cuda13` | 支持 | - | [DETAILS.md](../docs/DETAILS.md) |
 | NVIDIA DGX Spark | `cuda-cuda13` | 支持：GB10 | - | [DGX_SPARK_LINUX.md](../docs/DGX_SPARK_LINUX.md) |
-| Windows 上的 AMD | `hip-rdna2`、`hip-rdna3`、`hip-rx9070` | 支持：RX 6000、7000 与 9000，Ryzen AI Max | - | [STRIX_HALO_WINDOWS.md](../docs/STRIX_HALO_WINDOWS.md)；[AMD_HIP.md](../docs/AMD_HIP.md) |
-| Linux 上的 AMD | `hip-halo`、`hip-rx6000`、`hip-rx7900`、`hip-rx9070` | 支持：RX 6000、7000 与 9000，Radeon AI PRO R9700，Ryzen AI Max | RX 6000 的验证方式与新卡不同（[AMD_HIP.md](../docs/AMD_HIP.md)）。 | [AMD_HIP.md](../docs/AMD_HIP.md)；[STRIX_HALO.md](../docs/STRIX_HALO.md) |
-| Linux 上的 Intel Arc | `sycl` | 支持：Arc A 系列与 B 系列 | 仅 Linux（Ubuntu 24.04 或更新）；先为卡准备模型，各卡有自己的限额（[INTEL_ARC.md](../docs/INTEL_ARC.md)）。 | [INTEL_ARC.md](../docs/INTEL_ARC.md) |
-| Windows 上的 Intel Arc | `sycl` | 有包、未测试 | Windows 的 Intel 包有发布，但没有该引擎在 Windows 上运行的记录；那里只有 `strata-inkling` 有文档（[INTEL_ARC.md](../docs/INTEL_ARC.md#windows)）。 | - |
-| Apple silicon | `metal` | 支持：M1 或更新，macOS 15 或更新 | 在 macOS 15 上 Qwen 引擎读提示词更慢（我们的测量约 10 倍），因为一个 macOS 26 的特性是关着的（[MAC.md](../docs/MAC.md#limits-this-version)）。 | [MAC.md](../docs/MAC.md#measured-m5-max-128-gb)（M5 Max、128 GB） |
+| Windows 上的 AMD | `hip-rdna2`、`hip-rdna3`、`hip-rx9070` | 支持：RX 6000、7000 与 9000，Ryzen AI Max | - | [STRIX_HALO_WINDOWS.md](STRIX_HALO_WINDOWS.md)；[AMD_HIP.md](AMD_HIP.md) |
+| Linux 上的 AMD | `hip-halo`、`hip-rx6000`、`hip-rx7900`、`hip-rx9070` | 支持：RX 6000、7000 与 9000，Radeon AI PRO R9700，Ryzen AI Max | RX 6000 的验证方式与新卡不同（[AMD_HIP.md](AMD_HIP.md)）。 | [AMD_HIP.md](AMD_HIP.md)；[STRIX_HALO.md](STRIX_HALO.md) |
+| Linux 上的 Intel Arc | `sycl` | 支持：Arc A 系列与 B 系列 | 仅 Linux（Ubuntu 24.04 或更新）；先为卡准备模型，各卡有自己的限额（[INTEL_ARC.md](INTEL_ARC.md)）。 | [INTEL_ARC.md](INTEL_ARC.md) |
+| Windows 上的 Intel Arc | `sycl` | 有包、未测试 | Windows 的 Intel 包有发布，但没有该引擎在 Windows 上运行的记录；那里只有 `strata-inkling` 有文档（[INTEL_ARC.md](INTEL_ARC.md#windows)）。 | - |
+| Apple silicon | `metal` | 支持：M1 或更新，macOS 15 或更新 | 在 macOS 15 上 Qwen 引擎读提示词更慢（我们的测量约 10 倍），因为一个 macOS 26 的特性是关着的（[MAC.md](MAC.md#限制此版本)）。 | [MAC.md](MAC.md#实测m5-max128-gb)（M5 Max、128 GB） |
 
 <a id="qwen36"></a>
 

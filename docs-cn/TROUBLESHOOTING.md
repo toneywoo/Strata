@@ -3,7 +3,7 @@
 > 译自 [docs/TROUBLESHOOTING.md](../docs/TROUBLESHOOTING.md)｜基线 commit `7db5058`｜2026-12-12 译｜[索引与约定](INDEX.md)
 
 这一页给安装或启动失败、或回答出毛病的人。在下面找你的症状。每条给一个修法。
-从你安装时走的路线开始：[桌面应用或 Terminal](INSTALL.md)，或[源码检出](../docs/SOURCE_INSTALL.md)。
+从你安装时走的路线开始：[桌面应用或 Terminal](INSTALL.md)，或[源码检出](SOURCE_INSTALL.md)。
 正常发布用应用或 `strata launch`、不需要 `.bat` 文件。详细的引擎错误在
 [引擎参考](../docs/DETAILS.md#troubleshooting)。
 
@@ -55,10 +55,10 @@ Terminal 在下一条命令才切到更新后的 Control，所以再跑一次 `s
 停掉模型，然后用应用的回滚控件或 `strata components rollback`。更新会保留它替换掉的
 引擎（一代，约 210 MiB）。源码检出的引擎用另行的回滚流程，在 `engine\.previous`：
 `python terminal/setup.py --rollback-engine` 把旧的放回来、把新的留在那，再跑一次就
-向前切（#670）。[源码安装](../docs/SOURCE_INSTALL.md)里有描述。
+向前切（#670）。[源码安装](SOURCE_INSTALL.md)里有描述。
 
 **Mac 上："Strata is damaged and can't be opened"、"cannot be opened" 或 "unidentified developer"。**
-先核对下载的是 Apple Silicon 版、且 macOS 是 15 或更新（[Mac 安装](../docs/MAC.md#the-desktop-app-and-strata-launch-on-a-mac)）。
+先核对下载的是 Apple Silicon 版、且 macOS 是 15 或更新（[Mac 安装](MAC.md#mac-上的桌面应用与-strata-launch)）。
 若消息只关于开发者，文件本身没问题：macOS 给浏览器下载的一切打标，
 只让 Apple 检查过的打标程序运行。Strata 的发布构建被 Apple 检查过（"公证"）：把
 Strata 拖到"应用程序"再打开；第一次 macOS 问"你确定要打开它吗？"你按"打开"。
@@ -123,7 +123,7 @@ Linux 上引擎请内核预读模型文件（一台电脑上冷启动从约 920 
 
 **NVIDIA 驱动太老。**
 用引擎包要求的驱动。CUDA 13 需要驱动 580 或更新；更老的卡走
-[CUDA 12 路线](../docs/OLDER_GPUS.md)。更新它（NVIDIA App 或 [nvidia.com/drivers](https://www.nvidia.com/drivers)），
+[CUDA 12 路线](OLDER_GPUS.md)。更新它（NVIDIA App 或 [nvidia.com/drivers](https://www.nvidia.com/drivers)），
 需要时重启电脑，然后打开应用或重跑 `strata launch`。
 
 **端口 8080 已被占用，或我改了在跑模型的设置。**
@@ -353,7 +353,7 @@ Strata 0.1.39 及更新在日志里说 "the GPU stopped responding"。它在 gfx
    版本是公平的检验。
 
 **RAM 明明有空，大的钉住主机分配却在 ROCm 上失败。**
-见 [AMD_HIP.md](../docs/AMD_HIP.md#model-and-serving-configuration)：映射专家模式
+见 [AMD_HIP.md](AMD_HIP.md#模型与服务配置)：映射专家模式
 避开整块钉住的 arena。
 
 **AMD（Linux）上 "verify: timed out at layer N" 或 "no progress for 60 s"，多伴随
@@ -361,12 +361,12 @@ Strata 0.1.39 及更新在日志里说 "the GPU stopped responding"。它在 gfx
 两份报告用服务器 JSON `env` 块里的 `"GPU_PINNED_MIN_XFER_SIZE": "1048576"`（RX 6800）
 或 `"HSA_USERPTR_FOR_PAGED_MEM": "0"`（两块 R9700）加一次重启修好了。实验性，
 各一台机器；systemd unit 上用 `MemoryMax`、不用 `MemoryHigh`。细节：
-[AMD_HIP.md](../docs/AMD_HIP.md#linux-verify-timeouts-while-the-kernel-reclaims-host-memory)。
+[AMD_HIP.md](AMD_HIP.md#linux内核回收主机内存时验证超时)。
 
 ## 源码检出问题
 
 Python/venv、CUDA 编译器版本、ROCm 构建、`UPDATE.bat`、`./setup.sh --update` 与
-生成的 `run-<model>` 脚本属于 [SOURCE_INSTALL.md](../docs/SOURCE_INSTALL.md)；
+生成的 `run-<model>` 脚本属于 [SOURCE_INSTALL.md](SOURCE_INSTALL.md)；
 上面标着"源码检出"的条目是常见的。构建前置条件用后端指南。旧克隆里 `git pull`
 失败时，看上面的 `UPDATE.bat` 条目，别为了让 `git pull` 成功就覆盖本地分支或改动。
 

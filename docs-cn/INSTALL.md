@@ -13,17 +13,17 @@
 | 终端、或我的编程工具 | 运行一行安装命令，然后 `strata launch`（[步骤](#terminal)） |
 
 [需求](#你需要什么) · [桌面应用](#应用) · [Terminal](#terminal) ·
-[更新](#更新) · [文件与文件夹](#东西存在哪里) · [从源码构建](../docs/SOURCE_INSTALL.md)
+[更新](#更新) · [文件与文件夹](#东西存在哪里) · [从源码构建](SOURCE_INSTALL.md)
 
 ## 你需要什么
 
 | 电脑 | 指南 |
 | --- | --- |
-| 带 NVIDIA RTX GPU 的 Windows 10/11 或 Linux x86-64 | 用应用或 Terminal。适配你卡的引擎会替你下载。[更老的 NVIDIA 卡](../docs/OLDER_GPUS.md)用 CUDA 12 引擎。 |
-| 带受支持 AMD Radeon 的 Windows 或 Linux x86-64 | [AMD 指南](../docs/AMD_HIP.md)，含卡与包的对照表。 |
-| Linux x86-64 带 Intel Arc | [Intel Arc 指南](../docs/INTEL_ARC.md)；安装驱动/计算运行时并核对模型准备要求 |
-| Apple Silicon Mac，macOS 15 或更新 | [Mac 指南](../docs/MAC.md)。macOS 15 受支持；在它上面 Qwen 引擎读提示词更慢（我们的测量约 10 倍），因为一个 macOS 26 的特性是关着的。Intel Mac 不受 Mac 包支持。 |
-| AMD Ryzen AI Max / Strix Halo | [Strix Halo 指南](../docs/STRIX_HALO.md) |
+| 带 NVIDIA RTX GPU 的 Windows 10/11 或 Linux x86-64 | 用应用或 Terminal。适配你卡的引擎会替你下载。[更老的 NVIDIA 卡](OLDER_GPUS.md)用 CUDA 12 引擎。 |
+| 带受支持 AMD Radeon 的 Windows 或 Linux x86-64 | [AMD 指南](AMD_HIP.md)，含卡与包的对照表。 |
+| Linux x86-64 带 Intel Arc | [Intel Arc 指南](INTEL_ARC.md)；安装驱动/计算运行时并核对模型准备要求 |
+| Apple Silicon Mac，macOS 15 或更新 | [Mac 指南](MAC.md)。macOS 15 受支持；在它上面 Qwen 引擎读提示词更慢（我们的测量约 10 倍），因为一个 macOS 26 的特性是关着的。Intel Mac 不受 Mac 包支持。 |
+| AMD Ryzen AI Max / Strix Halo | [Strix Halo 指南](STRIX_HALO.md) |
 | NVIDIA DGX Spark（Linux ARM64） | [DGX Spark 指南](../docs/DGX_SPARK_LINUX.md)。用 Terminal；ARM64 Linux 没有桌面应用。 |
 
 内存与磁盘需求取决于**模型、量化、上下文与启用的功能**。核对
@@ -41,7 +41,7 @@
    - **Windows：**运行 `Strata-0.2.29-windows-x64-setup.exe`。它为你的用户安装，不需要管理员权限。
    - **Linux：**把 `Strata-0.2.29-linux-x86_64.AppImage` 设为可执行，然后打开它。若 FUSE 不可用，
      用 `--appimage-extract-and-run` 运行下载的文件。[Linux 帮助](TROUBLESHOOTING.md)。
-   - **Mac：**打开 `Strata-0.2.28-macos-arm64.dmg`，把 Strata 拖进"应用程序"，然后打开它。[Mac 帮助](../docs/MAC.md)。
+   - **Mac：**打开 `Strata-0.2.28-macos-arm64.dmg`，把 Strata 拖进"应用程序"，然后打开它。[Mac 帮助](MAC.md)。
 3. Windows 与 Linux 的安装器里面没有引擎。首次启动时应用显示适配你
    显卡的引擎及其大小和一个**下载**按钮，带进度与续传。如果你已经下载了
    引擎文件，选**我已有这个文件**，它就能离线安装。Mac 文件里面带着它那个小的
@@ -50,7 +50,7 @@
 
 发布页上的 `strata-engine-…` 与 `strata-control-…` 压缩包是组件，不是安装器。
 首次安装与更新用的是同一个安装文件。Intel 桌面安装器还没有；Intel Arc
-只在 Linux 上跑，经由 [Terminal](../docs/INTEL_ARC.md)。
+只在 Linux 上跑，经由 [Terminal](INTEL_ARC.md)。
 
 首次启动可能花一些时间检查并准备大的模型文件。留意它的进度与日志；每个模型
 或每台电脑都没有固定的启动时间。关闭桌面应用会停掉它管理的引擎。
@@ -102,7 +102,7 @@ strata launch --stop
 
 若一个模型已经以不同设置在跑，加 `--restart` 替换那次运行；单用 `--yes` 不会
 重启它。重启会打断当前回答。见[全部启动选项](TERMINAL_LAUNCH.md)、
-[Terminal 高级命令](../docs/TERMINAL.md)与[智能体安装](../docs/AI_SETUP.md)。
+[Terminal 高级命令](TERMINAL.md)与[智能体安装](../docs/AI_SETUP.md)。
 
 ## 更新
 
@@ -127,7 +127,7 @@ strata --version
 Control 组件。应用、Control 与引擎各有独立的版本号，所以它们可以不同。
 
 用 `strata components rollback` 回到上一个引擎。见[更新细节](../tools/packaging/UPDATES.md)。
-源码检出有[另行的更新流程](../docs/SOURCE_INSTALL.md#updating)。
+源码检出有[另行的更新流程](SOURCE_INSTALL.md#更新)。
 
 ## 东西存在哪里
 
@@ -146,8 +146,8 @@ Control 组件。应用、Control 与引擎各有独立的版本号，所以它�
 
 ## 更多选项
 
-- [Docker](../docs/DOCKER.md)
-- [从源码检出构建或运行](../docs/SOURCE_INSTALL.md)
-- [多块 GPU](../docs/MULTI_GPU.md)
+- [Docker](DOCKER.md)
+- [从源码检出构建或运行](SOURCE_INSTALL.md)
+- [多块 GPU](MULTI_GPU.md)
 - [故障排查与日志](TROUBLESHOOTING.md)
 - [模型兼容性](MODELS.md)

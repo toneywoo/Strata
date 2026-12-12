@@ -1,6 +1,6 @@
 # `strata launch`：安装设置、服务与监视
 
-> 译自 [docs/TERMINAL_LAUNCH.md](../docs/TERMINAL_LAUNCH.md)｜基线 commit `7db5058`｜2026-12-12 译｜[索引与约定](INDEX.md)
+> 译自 [docs/TERMINAL_LAUNCH.md](TERMINAL_LAUNCH.md)｜基线 commit `7db5058`｜2026-12-12 译｜[索引与约定](INDEX.md)
 
 这一页给所有使用已安装 Terminal 的人。一条命令选模型、调优、开始服务
 并打开一个监控器。它还能连接你的编程应用。各屏幕的文本预览在
@@ -73,7 +73,7 @@ PATH。管式安装器该信到什么程度，在 [SECURITY.md](../.github/SECUR
 按键：方向键选择，Enter 继续，Esc 返回，`?` 解释当前屏幕，`q` 退出。
 
 有两块以上可用的显卡时，模型一步还会问每块卡的角色（M 主、H 辅助、O 关）。在命令行
-`--gpu-roles 1=main,0=helper` 做同样的事（[MULTI_GPU.md](../docs/MULTI_GPU.md)）。
+`--gpu-roles 1=main,0=helper` 做同样的事（[MULTI_GPU.md](MULTI_GPU.md)）。
 
 ## Flag
 
@@ -255,7 +255,7 @@ Hermes 除非按配置设置否则拒绝小于 64K 的窗口；OpenClaw 需要 N
 
 - **Intel Arc：**Terminal 下载发布的 Linux SYCL 引擎，但它对 Arc 的模型准备是一个
   它不运行的容器构建。若模型的文件与准备好的包已在磁盘上，`strata launch` 自己写
-  运行设置。否则它报告准备问题。准备路线用 [Intel 安装](../docs/INTEL_ARC.md)。
+  运行设置。否则它报告准备问题。准备路线用 [Intel 安装](INTEL_ARC.md)。
 - **混品牌：**一个引擎只驱动一个品牌的卡（CUDA：NVIDIA，HIP：AMD）。只提供那些卡，
   一个模型绝不跨品牌拆分。同时两个模型、每品牌一个，不支持。若另一个品牌的卡更大，
   你得到一行这样的说明。

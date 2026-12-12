@@ -83,7 +83,7 @@ Qwen3.6 只有 Unsloth 的包。这个顺序是推荐。它不说明哪个提供
 卡放不下的部分。32 GB 内存配 24 GB 显卡的电脑用这个方式跑 Q2_0、IQ2_XS 与 Coder，
 32 GB 内存配 12 到 16 GB 显卡的电脑跑 Coder。卡小时大多数专家来自 SSD、慢很多；
 安装会这么说。源码检出可以用 `--low-ram on|off` 强制这个模式
-（[SOURCE_INSTALL.md](../docs/SOURCE_INSTALL.md)）。`strata launch` 没有 `--low-ram` flag。
+（[SOURCE_INSTALL.md](SOURCE_INSTALL.md)）。`strata launch` 没有 `--low-ram` flag。
 
 三个较小尺寸的下载是 66 到 76 GB（[细节](../docs/DETAILS.md#which-model)）。首次启动还会取
 MTP 草稿层（约 6 GB，开图片再多 1 GB）。
@@ -98,8 +98,8 @@ MTP 草稿层（约 6 GB，开图片再多 1 GB）。
 | `--vision off` | 没有图片（应用与 `strata launch` 里也是"No"） |
 | `--vision cpu` / `--vision gpu` | 选读取器 |
 
-- **AMD：** `strata-vision-hip` 是卡的读取器。它起不来时 Strata 用 CPU 读取器（[AMD_HIP.md](../docs/AMD_HIP.md)）。
-- **Mac：** 图片在 GPU 上跑（[MAC.md](../docs/MAC.md)）。
+- **AMD：** `strata-vision-hip` 是卡的读取器。它起不来时 Strata 用 CPU 读取器（[AMD_HIP.md](AMD_HIP.md)）。
+- **Mac：** 图片在 GPU 上跑（[MAC.md](MAC.md)）。
 - **Intel Arc：** 24 GB 或更多的 Arc 保留 CPU 读取器、除非你传 `--vision gpu`。Battlemage 卡（B580、B70）图片默认关、直到你传 `--vision on`（[INTEL.md](../docs/INTEL.md)）。
 
 更多：[图像](../docs/DETAILS.md#images-vision)。
@@ -176,8 +176,8 @@ n-gram 表。内存数字是显存加内存的总量。
 
 Gyro 跑在 NVIDIA 与 AMD（实验性）、Linux 上的 Intel Arc、以及 Apple Silicon Mac 上。
 它读图片。在 RTX 3060 12 GB 与一块 R9700 上，Gyro-M 解码比 Q2_0 慢 16 到 21%。
-细节、测量与致谢：[GYRO.md](../docs/GYRO.md)。Intel Arc：[INTEL_ARC.md](../docs/INTEL_ARC.md)。
-Mac：[MAC.md](../docs/MAC.md#gyro-s-and-gyro-m-agentionais-trellis-experts)。
+细节、测量与致谢：[GYRO.md](../docs/GYRO.md)。Intel Arc：[INTEL_ARC.md](INTEL_ARC.md)。
+Mac：[MAC.md](MAC.md#gyro-s-与-gyro-magentionai-的-trellis-专家)。
 
 ```sh
 strata launch --family gyro --model Gyro-S
@@ -439,7 +439,7 @@ Anthropic messages 的 `thinking` 内容块、Responses API 带 `reasoning_text`
 - **在 Terminal：** `strata launch` 有一个 Model 步骤、带同样的列表与"用我已有的模型文件"。
   `strata models list` 显示装了什么。`strata models import <文件夹或 .gguf> --plan` 显示
   你已有的一套文件会变成什么、什么都不改。
-- **仅源码检出：** `SETUP.bat` 或 `./setup.sh --setup` 添加另一个模型（[SOURCE_INSTALL.md](../docs/SOURCE_INSTALL.md)）。
+- **仅源码检出：** `SETUP.bat` 或 `./setup.sh --setup` 添加另一个模型（[SOURCE_INSTALL.md](SOURCE_INSTALL.md)）。
 
 共享文件被复用。在 Terminal，在 `strata launch` 里选模型、传显式的家族与模型、
 或用保存的 `--preset`。替换在跑的启动时加 `--restart`。生成的 `run-<model>` 脚本
@@ -450,7 +450,7 @@ Anthropic messages 的 `thinking` 内容块、Responses API 带 `reasoning_text`
 `--tune quick` 与 `--tune thorough` 为选定的模型测量设置，应用也提供调优。
 结果取决于后端与机器。全部速度测量、长上下文数字与其他卡的估计在
 [DETAILS.md](../docs/DETAILS.md#speed-measured)。AMD 每卡的测量在
-[AMD_HIP.md](../docs/AMD_HIP.md#rdna4-gfx1201)。在你自己的电脑上测过 Strata？
+[AMD_HIP.md](AMD_HIP.md#rdna4-gfx1201)。在你自己的电脑上测过 Strata？
 见[社区基准结果](../docs/COMMUNITY_BENCHMARKS.md)。
 
 <a id="how-fast-is-each-size"></a>
