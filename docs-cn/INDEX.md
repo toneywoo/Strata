@@ -1,7 +1,11 @@
 # Strata 文档中文译本：索引与约定
 
 本目录（`docs-cn/`）是 `docs/`（指南文档）的中文翻译镜像，供中文读者快速上手与查阅。
-译文基线：fork `toneywoo/Strata` 分支 `cn`，上游基线 commit `7db5058`（跟踪 Niko1221/Strata，2026-12-12）。
+译文基线：fork `toneywoo/Strata` 分支 `cn`，上游基线 commit `68d642d`（跟踪 Niko1221/Strata，2026-12-13 随上游 main 同步；此前为 `7db5058`，2026-12-12）。
+
+## 同步记录
+
+- 2026-12-13：`7db5058` → `68d642d`。主线为 Strata 0.2.30 发布（2026-12-10）：版本号 0.2.29→0.2.30、Control 0.1.78→0.1.79、mac dmg `Strata-0.2.28`→`Strata-0.2.30`，散见 12 个文件（根 README.md、docs/AI_REFERENCE、AI_SETUP、AMD_HIP、CAPABILITIES、INSTALL、MEDIA_KIT、README、SETTINGS、SOURCE_INSTALL、STRIX_HALO、TROUBLESHOOTING）。实质内容改动仅两处：SETTINGS.md 的 `STRATA_QWEN4_ON_MAIN` 行（语义从"默认关、只向带 strata_on_main 能力的引擎提供"改写为"不设时 Control 自动决定，默认列 opt-in→default"）；CAPABILITIES.md 删去"这些包停在 0.1.75.2：Control macos-arm64"一句。docs/lang/*（上游自带 7 语翻译，含 zh-CN）与 docs/data/release.json 不在译本范围。已译 11 个文件并更新头注。
 
 说明：Strata 官方已在 `docs/lang/` 维护根 README 的 7 语翻译（含 `README.zh-CN.md`，质量良好），
 因此根 README 不在本译本范围内；本目录只译 `docs/` 下的指南文档。
@@ -43,5 +47,6 @@
 - 本地克隆为浅克隆（`--depth 1 --filter=blob:none --sparse`，只检出 `docs/*.md` 等），
   直连 GitHub 大包会被掐断，拉取大内容时注意走代理或分批。
 - 同步用**移植法**：拉最新 main → 把 `docs-cn/` 整目录恢复到新基线 → 对照上游 docs/ 改动
-  重译受影响篇目、更新各篇头注基线。浅历史不做 merge（找不到公共祖先）。
+  重译受影响篇目、更新各篇头注基线。浅历史先加深（如 `git fetch --depth 50`）即可正常 merge；
+  找不到公共祖先时才退回纯移植。
 - 上游文档流动快（指南版本随发布走），每次同步后按 INDEX 批次表核对进度。

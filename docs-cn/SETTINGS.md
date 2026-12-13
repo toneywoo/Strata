@@ -1,6 +1,6 @@
 # 引擎设置
 
-> 译自 [docs/SETTINGS.md](../docs/SETTINGS.md)｜基线 commit `7db5058`｜2026-12-13 译｜[索引与约定](INDEX.md)
+> 译自 [docs/SETTINGS.md](../docs/SETTINGS.md)｜基线 commit `68d642d`（2026-12-13 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
 
 <!-- Generated from terminal/data/settings-register.json by tools/settings_register.py --docs. Do not edit by hand; change the register. -->
 
@@ -978,4 +978,4 @@
 | `--effort off/low/high/xhigh (setup)` | 设置的 Qwen4-35B-A3B 思考用力度：写进运行配置键 `effort`（与旁边的 plain `thinking` 开关）；launcher 的 --effort 是同一设置 | setup-flag | 默认 |
 | `--loop on/off (setup)` | 在 qwen4_family.LOOP_READY 说可以的地方计数（Unsloth UD-Q4_K_XL 构建：NVIDIA 与 Mac；AMD 即将到来）。设置的 Qwen4-35B-A3B Loop 选择：on 取 Qwen4-35B-A3B-Loop.safetensors（147 MB）并写运行配置键 `qwen4_loop` 与引擎的 loop flag（--loop-adapter、--loop-passes、--loop-coda）；off（默认）不取也不写任何东西 | setup-flag | 选择性开启 |
 | `--ple q4/q8 (setup)` | 设置的 Qwen4-35B-A3B PLE 表选择（与 launcher 的 --ple 同一设置） | setup-flag | 默认 |
-| `STRATA_QWEN4_ON_MAIN` | 1 让 Qwen4-35B-A3B .strata 层级（Compact / Balanced / Ultra）在主 `strata` 引擎（CUDA、HIP、SYCL；不是 Metal）上运行而不是 strata-q4-lite：稠密的一半被转换一次、路由专家就地运行、住在宿主 RAM 里的由 CPU 池处理。主机的开关设置它（qwen4.mjs QWEN4_ON_MAIN_SWITCH）并只向带 strata_on_main 能力的引擎提供。默认关；没有引擎代码读这个变量 | env | 选择性开启 |
+| `STRATA_QWEN4_ON_MAIN` | 1 强制把 Qwen4-35B-A3B .strata 层级（Compact / Balanced / Ultra）放到主 `strata` 引擎（CUDA、HIP、SYCL；不是 Metal）上而不是 strata-q4-lite：稠密的一半被转换一次、路由专家就地运行、住在宿主 RAM 里的由 CPU 池处理；0 强制 strata-q4-lite。不设（.strata v3 起的默认）：Control 自己决定——已安装引擎声明 strata_on_main、后端是 CUDA 或 SYCL（从不是 AMD）、按 Control 自己的 fit 数字该层级装得进卡（用已安装文件判断，v2 或 v3）、RAM 覆盖主路线自身的需求，就用主引擎；否则 strata-q4-lite。主机的开关设置它（qwen4.mjs QWEN4_ON_MAIN_SWITCH）；没有引擎代码读这个变量 | env | 默认 |

@@ -1,9 +1,9 @@
 # 从源码检出的安装与构建
 
-> 译自 [docs/SOURCE_INSTALL.md](../docs/SOURCE_INSTALL.md)｜基线 commit `7db5058`｜2026-12-13 译｜[索引与约定](INDEX.md)
+> 译自 [docs/SOURCE_INSTALL.md](../docs/SOURCE_INSTALL.md)｜基线 commit `68d642d`（2026-12-13 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
 
 用这份指南来开发 Strata 的代码，或维护基于源码的安装。它是给开发者的。
-如果只是想使用 Strata（0.2.29 版），请安装[桌面应用或 Terminal](INSTALL.md)。已安装的应用不使用 `START-HERE.bat`。
+如果只是想使用 Strata（0.2.30 版），请安装[桌面应用或 Terminal](INSTALL.md)。已安装的应用不使用 `START-HERE.bat`。
 
 仓库里有 `START-HERE.bat`、`UPDATE.bat` 与 `setup.sh`。（`SETUP.bat` 与 `update.sh` 随 0.2.16 的文件夹
 布局消失了：`START-HERE.bat --setup` 与 `./setup.sh --setup` 做原来 `SETUP.bat` 的事，

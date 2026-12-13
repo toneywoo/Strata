@@ -1,13 +1,13 @@
 # 为用户安装 Strata
 
-> 译自 [docs/AI_SETUP.md](../docs/AI_SETUP.md)｜基线 commit `7db5058`｜2026-12-13 译｜[索引与约定](INDEX.md)
+> 译自 [docs/AI_SETUP.md](../docs/AI_SETUP.md)｜基线 commit `68d642d`（2026-12-13 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
 
-当用户让 AI agent 安装 Strata（0.2.29 版）时使用本指南。有两条发布路线。选一条；
+当用户让 AI agent 安装 Strata（0.2.30 版）时使用本指南。有两条发布路线。选一条；
 不要从源码检出开始。
 
 - **Terminal 与 `strata launch`**（下文）。这是有 shell 的 agent 的路线。
-- **桌面应用。**每个系统一个安装器：`Strata-0.2.29-windows-x64-setup.exe`、
-  `Strata-0.2.29-linux-x86_64.AppImage`、`Strata-0.2.28-macos-arm64.dmg`，取自
+- **桌面应用。**每个系统一个安装器：`Strata-0.2.30-windows-x64-setup.exe`、
+  `Strata-0.2.30-linux-x86_64.AppImage`、`Strata-0.2.30-macos-arm64.dmg`，取自
   [最新发布](https://github.com/Niko1221/Strata/releases/latest)。Windows 与 Linux 安装器不带
   引擎：首次启动时应用显示用户显卡的引擎并下载它，或安装用户已有的文件（"我已经有文件了"）。
   细节：[INSTALL.md](INSTALL.md)。
