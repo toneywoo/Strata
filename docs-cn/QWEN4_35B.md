@@ -1,6 +1,6 @@
 # 3x Tesla V100 上的 Qwen4-35B-A3B（q4_lite）
 
-> 译自 [docs/QWEN4_35B.md](../docs/QWEN4_35B.md)｜基线 commit `7db5058`｜2026-12-13 译｜[索引与约定](INDEX.md)
+> 译自 [docs/QWEN4_35B.md](../docs/QWEN4_35B.md)｜基线 commit `53f5815`（2026-12-14 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
 
 Qwen4-35B-A3B 是 `qwen4exp` 架构上 `q4_lite` 形状的第一个公开模型。引擎有这个形状
 （`-DSTRATA_GEOMETRY=q4_lite`）；已发布的 GGUF 需要先做三个转换。本页是在 3x
@@ -401,7 +401,7 @@ Control 在那里不提供构建。没有 IQ1_S 专家内核的引擎仍可读 I
 
 **准备它们**就是第 2 节的步骤：trunk 视图（`qwen4_split_gguf.py`、MTP 块 `blk.40` 被留下）、
 `iq_pack.py --compat-bf16`、均匀的 40 x 256 专家档案。Control 在安装时对 `GSQ-RCO-IQ2_S`、
-`GSQ-RCO-IQ3_XXS` 与 `GSQ-RCO-IQ3_S` 构建做这些。
+`GSQ-RCO-IQ3_XXS` 与 `GSQ-RCO-IQ3_S` 构建（以及下文的 abliterated 版本）做这些。
 
 **草稿层在文件里。**`blk.40`（Q4_K 矩阵、F32 norm、0.49 GB）是基础模型的 MTP 块、在三个
 文件中都相同。Control 用
@@ -477,6 +477,30 @@ sm_120、Control 的 run config、`--spec 3`、除 "pairs" 外每行一次启动
   已经带有 sub-16 内核且它触及每个构建的默认内核）、#7353（HIP wave32 解码：10 处冲突、
   默认 HIP 路径）、#8518 / #8473 / #8401（CUDA prefill 内核：冲突，或已作为
   `iq_down_format` 进入）。
+
+### SC117 的 abliterated（去审查）版本
+
+[SC117/Qwen4-35B-A3B-abliterated-GSQ-RCO-GGUF](https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-GSQ-RCO-GGUF)（Apache-2.0）是
+ISTA-DASLab 的 IQ3_XXS 与 IQ2_S、拒答更少的版本。只有第 8 到 33 层里的 78 个张量被改动。其余每个
+张量、包括草稿层 `blk.40`，都与 ISTA 的文件逐字节相同，文件大小也一样。所以 Strata 准备与运行
+它们的方式与上面的 ISTA 构建完全相同。
+
+| 构建 | 文件 | 大小 |
+| --- | --- | ---: |
+| `GSQ-RCO-IQ3_XXS-abliterated` | `Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-abliterated-00001-of-00002.gguf` | 15.54 GB |
+| `GSQ-RCO-IQ2_S-abliterated` | `Qwen4-35B-A3B-GSQ-RCO-IQ2_S-abliterated-00001-of-00002.gguf` | 13.39 GB |
+
+第二个文件（PLE 表）与图片读取器就是 ISTA 构建用的同款 Unsloth 文件。应用把它们列为
+"GSQ-RCO-IQ3_XXS uncensored (SC117 GGUF)"与"GSQ-RCO-IQ2_S uncensored (SC117 GGUF)"。按名字挑一个；
+Strata 绝不主动推荐它：
+
+```sh
+strata launch --family qwen4-35b-a3b --model GSQ-RCO-IQ3_XXS-abliterated
+```
+
+**实测**来自社区测试者、不是我们（issue #9237，RTX 4080 SUPER，IQ3_XXS，按自定义构建设置）：
+关掉思考时，24 个灰区提示词上的拒答从 14 降到 1，一次 45 任务的质量检查像 ISTA 的文件一样得
+135/135，速度相同。
 
 ## 15. Strix Halo 与 RX 7900 上默认 EXACT（.strata 构建）
 

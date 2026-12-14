@@ -1,6 +1,6 @@
 # 引擎设置
 
-> 译自 [docs/SETTINGS.md](../docs/SETTINGS.md)｜基线 commit `68d642d`（2026-12-13 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
+> 译自 [docs/SETTINGS.md](../docs/SETTINGS.md)｜基线 commit `53f5815`（2026-12-14 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
 
 <!-- Generated from terminal/data/settings-register.json by tools/settings_register.py --docs. Do not edit by hand; change the register. -->
 
@@ -969,7 +969,7 @@
 | `--vision FILE` | 引擎读图片用的 Qwen4-35B-A3B Vision 分片（flag 名在 qwen4_family.ENGINE_FILE_FLAGS、在 Q4-CORE 的 CORE-API.md 之前是临时的）；引擎不说 images=1 时 serve 把它取出 | engine-flag | 默认 |
 | `--native FILE --ple-gguf FILE (engine)` | 引擎如何被交付 Qwen4-35B-A3B 模型（.strata）与它的 PLE 表（.gguf）：一张表、qwen4_family.ENGINE_FILE_FLAGS、在 Q4-CORE 的 CORE-API.md 之前是临时的 | engine-flag | 默认 |
 | `--loop-adapter FILE --loop-passes 2 --loop-coda universal/compact (engine)` | 按模型来源与显卡品牌（qwen4_family.LOOP_READY：Strata 构建在 NVIDIA、AMD 与 Mac 上；Unsloth UD-Q4_K_XL 构建在 NVIDIA 与 Mac 上、AMD 即将到来）。Loop 文件、2 遍与 coda（仅 Compact 构建用 compact、Balanced、Ultra 与 UD-Q4_K_XL 用 universal）、绝不用 --loop-direct-t1（服务器自己的选项、由配置键做出）、在启动时由运行配置键 `qwen4_loop` 做出（仅 Loop 开启时；off 不传递任何东西） | engine-flag | 选择性开启 |
-| `STRATA_QWEN4_SOURCE` | 持有 Qwen4-35B-A3B 文件的 base URL（手工设的来源优先；随附的列表是公开的 Hugging Face 仓库，data/qwen4-sources.json 里自 0.2.26 起 `released` 为 true） | env | 选择性开启 |
+| `STRATA_QWEN4_SOURCE` | 持有 Qwen4-35B-A3B 文件的 base URL（手工设的来源优先；随附的列表是公开的 Hugging Face 仓库及其两个 ModelScope 副本 www.modelscope.ai 与 www.modelscope.cn，按下载来源设置的顺序排列；data/qwen4-sources.json 里自 0.2.26 起 `released` 为 true） | env | 选择性开启 |
 | `STRATA_QWEN4_SHOW` | 1 在模型列表里列出 Qwen4-35B-A3B、不带来源或文件（测试与拥有者使用它）；发布本身是 data/qwen4-sources.json 里 released 的那个词 | env | 研究 |
 | `qwen4_mtp (run config key)` | 运行配置里 sidecar 的路径；serve 由此在启动时做出引擎的 MTP flag（qwen4_family.mtp_engine_args）。不保留在参数里，因为 Control 把 `--mtp <folder>` 读作 Flash-Next 的草稿层 | launcher-flag | 默认 |
 | `qwen4_mtp_mode (run config key)` | sidecar 路径旁边的词：auto（缺席时也是）或 on（强制）；没有路径 = 关 | launcher-flag | 默认 |

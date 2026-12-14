@@ -1,6 +1,6 @@
 # Strata 安全、隐私吗？
 
-> 译自 [docs/SAFETY.md](../docs/SAFETY.md)｜基线 commit `7db5058`｜2026-12-12 译｜[索引与约定](INDEX.md)
+> 译自 [docs/SAFETY.md](../docs/SAFETY.md)｜基线 commit `53f5815`（2026-12-14 随上游 main 重译）｜2026-12-12 译｜[索引与约定](INDEX.md)
 
 这一页讲 Strata 下载什么、从哪里下、何时使用互联网、什么留在你的电脑上、以及下载如何被校验。
 这里的一切都来自阅读本版本的代码。每节点名文件，所以你或你信任的任何人都能核对。
@@ -45,7 +45,7 @@ Strata 做得不如你所盼的地方，这一页会直说。
 | 什么 | 去哪里 | 何时 |
 | --- | --- | --- |
 | 模型文件、图片读取器、加速层（MTP） | huggingface.co，或你设定的 `HF_ENDPOINT` 镜像 | 当你安装模型时 |
-| 同样的文件取自 ModelScope | modelscope.cn | 对于两家主机都有、且 Strata 按 SHA-256 钉住的 Qwen4 文件（Unsloth 的 GGUF 与草稿层），由**下载来源**设置决定：**自动**（默认）在下载开始时对两家主机各测几秒、用快的那家、说明是哪家以及为什么，若第一失败或爬得慢就切到另一家；**Hugging Face** 从不碰 ModelScope；**ModelScope** 优先用它。每个文件无论哪家送来都对照同一个钉住的 SHA-256 校验。其他模型来自 Hugging Face，除非你要 ModelScope（`--source modelscope`，或该设置） |
+| 同样的文件取自 ModelScope | modelscope.cn、modelscope.ai | 对于两家主机都有、且 Strata 按 SHA-256 钉住的 Qwen4 文件（Unsloth 的 GGUF、草稿层，以及 Strata 自己的 Qwen4-35B-A3B 仓库的每个文件：`.strata` 层级、PLE 表、草稿层、Vision、Loop 与 tokenizer 文件；ModelScope 上 Strata 仓库的副本在 www.modelscope.ai 与 www.modelscope.cn，都公开、无需 key），由**下载来源**设置决定：**自动**（默认）在下载开始时对各家主机测几秒（Hugging Face、ModelScope 的两站）、用最快的那家、说明是哪家以及为什么，若第一失败或爬得慢就切到下一家；**Hugging Face** 先用它、只有它失败才用 ModelScope；**ModelScope** 先用它较快的那站、只有两站都失败才用 Hugging Face。一家主机没下完的下载在下一家从停下的地方继续。每个文件无论哪家送来都对照同一个钉住的 SHA-256 校验。其他模型来自 Hugging Face，除非你要 ModelScope（`--source modelscope`，或该设置） |
 | 引擎、Terminal 与 Control 更新 | Niko1221/Strata 的 GitHub Releases 上签名的更新源 | 当你安装引擎、按**更新引擎**或**检查更新**、或运行 `strata update` 时。打开**设置、引擎**不会联网：它显示你上次检查的结果 |
 | 应用更新 | 同一个 GitHub Releases 上的 `latest.json`，经由 Tauri 的更新器 | 当你按**检查更新**或**更新 Strata**时 |
 | llama.cpp 源码（固定提交） | github.com/ggml-org/llama.cpp | 模型安装期间，若你电脑上还没有。Strata 只用它的模型准备脚本 |

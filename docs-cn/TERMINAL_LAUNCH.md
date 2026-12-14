@@ -1,6 +1,6 @@
 # `strata launch`：安装设置、服务与监视
 
-> 译自 [docs/TERMINAL_LAUNCH.md](TERMINAL_LAUNCH.md)｜基线 commit `7db5058`｜2026-12-12 译｜[索引与约定](INDEX.md)
+> 译自 [docs/TERMINAL_LAUNCH.md](TERMINAL_LAUNCH.md)｜基线 commit `53f5815`（2026-12-14 随上游 main 重译）｜2026-12-12 译｜[索引与约定](INDEX.md)
 
 这一页给所有使用已安装 Terminal 的人。一条命令选模型、调优、开始服务
 并打开一个监控器。它还能连接你的编程应用。各屏幕的文本预览在
@@ -217,6 +217,8 @@ strata connect opencode --check --output json
 带 `--output json` 时对象有文件与环境字段、`checks`（每项检查一条，带 `name`、`ok`、
 `detail`、`seconds`）与 `checked_server`。`ok` 只在两项检查都通过时为真。退出码在
 两项都成功时为 0、否则为 1；那时 `error` 说明哪项检查失败、或服务器够不到。
+
+当在跑的 Strata 服务器为所选模型报告图片输入时，OpenCode 的配置就带上图片输入。
 
 每份配置都对着 32K 上下文的 Strata 服务器测过。已知的限制用平实的话打印，例如：
 Claude Code 需要 `CLAUDE_CODE_MAX_CONTEXT_TOKENS`；OpenCode 需要 `limit.input`；
