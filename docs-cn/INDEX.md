@@ -1,9 +1,11 @@
 # Strata 文档中文译本：索引与约定
 
 本目录（`docs-cn/`）是 `docs/`（指南文档）的中文翻译镜像，供中文读者快速上手与查阅。
-译文基线：fork `toneywoo/Strata` 分支 `cn`，上游基线 commit `53f5815`（跟踪 Niko1221/Strata，2026-12-14 随上游 main 同步至 v0.2.31；此前为 `68d642d`，2026-12-13）。
+译文基线：fork `toneywoo/Strata` 分支 `cn`，上游基线 commit `a88dd18`（跟踪 Niko1221/Strata，2026-12-15 随上游 main 同步；此前为 `53f5815`，2026-12-14 同步至 v0.2.31）。
 
 ## 同步记录
+
+- 2026-12-15：`53f5815` → `a88dd18`（99 个提交；BATCHING.md 与 DETAILS.md 属跳过清单）。实质改动两篇：QWEN4_35B.md——新增"显式独立 MTP sidecar、手动 BF16 拉取与 12 月 7 日（`1207`）笔记"一节（`--mtp-sidecar`/`STRATA_QWEN4_MTP_SIDECAR` 及优先级、mtp_fetch.py 手动拉取 BF16 张量与 Unsloth `252c8a4e` 钉住、Docker Compose 需重建容器的笔记、`q4_0` 打包与 `--spec 4` 的 RTX 5090 实测）；SETTINGS.md——"可以打开的开关"计数 619→667、新增 47 行（ITL 批处理、DF2、MXFP8、MTP、KV host、共享 KV 池等，多数无文档链接），"回到更早行为的开关"269→270（新增 `STRATA_QSA_SPLIT_FUSE_Q8`）。对应两篇译文已更新并改头注。
 
 - 2026-12-14：`68d642d` → `53f5815`（46 个提交）。主线为 Strata 0.2.31 发布（2026-12-14，Control 0.1.80）与 Qwen4 下载来源/构建扩充：版本号 0.2.30→0.2.31、Control 0.1.79→0.1.80、安装器文件名（含 mac dmg），散见 10 个文件（docs/AI_REFERENCE、AI_SETUP、AMD_HIP、CAPABILITIES、INSTALL、MEDIA_KIT、README、SOURCE_INSTALL、STRIX_HALO、TROUBLESHOOTING）。实质内容改动四处：QWEN4_35B.md——新增"SC117 的 abliterated（去审查）版本"一节（IQ3_XXS 与 IQ2_S 的拒答更少版本：第 8-33 层 78 个张量改动、其余逐字节相同、社区实测）与"准备它们"段的括号补充；SAFETY.md——ModelScope 行改写（主机加 modelscope.ai、覆盖 Strata 自有 Qwen4-35B-A3B 仓库全部文件、自动测速改用最快者并可断点续下）；SETTINGS.md——`STRATA_QWEN4_SOURCE` 行加两个 ModelScope 副本与排序说明；TERMINAL_LAUNCH.md——新增"OpenCode 配置带图片输入"一句。docs/lang/*（上游自带 7 语翻译）与 docs/data/release.json 不在译本范围；TERMINAL_TELEMETRY_FIELDS.md 新增的 `model.vision` 行属跳过篇目（遥测契约）；根 README.md 不在译本范围。已译 14 个文件并更新头注。
 

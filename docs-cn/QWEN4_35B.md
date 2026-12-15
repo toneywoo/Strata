@@ -1,6 +1,6 @@
 # 3x Tesla V100 上的 Qwen4-35B-A3B（q4_lite）
 
-> 译自 [docs/QWEN4_35B.md](../docs/QWEN4_35B.md)｜基线 commit `53f5815`（2026-12-14 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
+> 译自 [docs/QWEN4_35B.md](../docs/QWEN4_35B.md)｜基线 commit `a88dd18`（2026-12-15 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
 
 Qwen4-35B-A3B 是 `qwen4exp` 架构上 `q4_lite` 形状的第一个公开模型。引擎有这个形状
 （`-DSTRATA_GEOMETRY=q4_lite`）；已发布的 GGUF 需要先做三个转换。本页是在 3x
@@ -206,6 +206,43 @@ Flash-Next 的 `fc_*` 布局。`tools/mtp_qwen4_rt.py` 不改引擎地把它转�
 
 原始报告：[2x MTP](../docs/bench-results/2026-12-03-qwen4-35b-a3b-2x-v100-mtp/README.md)、
 [1x MTP](../docs/bench-results/2026-12-03-qwen4-35b-a3b-1x-v100-mtp/README.md)。
+
+### 显式独立 MTP sidecar、手动 BF16 拉取与 12 月 7 日（`1207`）笔记
+
+- **版本之间显式的独立 MTP sidecar。** 要在 Strata 两个版本之间测试或钉住一个更新或自定义的
+  MTP 检查点而不改钉住值，给 `terminal/setup.py` 传 `--mtp-sidecar PATH`，或设
+  `STRATA_QWEN4_MTP_SIDECAR=PATH`（`--gguf-file mtp=PATH` 不是 sidecar：应用那样传的是
+  文件夹扫描认出的文件）。优先级为 `--mtp off` > `--mtp-sidecar` >
+  `STRATA_QWEN4_MTP_SIDECAR` > 钉住的默认。支持的输入：独立 `.gguf` sidecar（经
+  `tools/qwen4_mtp_rt.py --experts native` 打包进 `<prepared>/mtp-rt-sidecar`）、独立
+  `.safetensors` MTP 检查点（用 `--experts q8_0` 打包）、已含 `dense.bin` 的已打包运行时
+  文件夹（原样直接使用、不改它）、或面向 `.strata` / Mac Metal 构建的 `.strata` MTP
+  sidecar。Setup 把 `qwen4_mtp_sidecar` 记进运行配置，因此显式 sidecar 绝不会被自动的
+  `strata drafting refresh` / `--refresh-draft-layer` 覆盖。
+- **手动 BF16 MTP 拉取、Unsloth `252c8a4e` 钉住与分片 1 就地嫁接。** 要只经 HTTP 范围请求
+  从 Qwen4-35B-A3B 拉取 31 个 BF16 `mtp.*` 张量（`1,717,249,536 B`），给
+  `terminal/tools/mtp_fetch.py` 传 `--family qwen4-35b-a3b`（或 `--family qwen4`）：
+  `python terminal/tools/mtp_fetch.py fetch --family qwen4-35b-a3b --out <dir>`
+  （省略 `--family`/`--repo` 时默认 `Qwen/Qwen3.8-Flash-Next`）。Strata 钉住 Unsloth
+  `252c8a4e`（`1207`）的分片 1 与独立 MTP sidecar，同时继续接受更早的 `85a51187`（`1204`）
+  文件而不重新下载，因为 `blk.0..39`、`output`、`token_embd`、三个 PLE 分片 2 文件与
+  `mmproj-BF16.gguf` 在两个修订之间逐字节相同。对于直接在 Unsloth 分片 1 GGUF 里读
+  `blk.40.*` 的外部工具，Unsloth 的 `MTP/graft_mtp.py` 只就地修补 `blk.40.*`、之后干净地
+  通过校验；把 `strata launch --model-path` 指向本地 Qwen4-35B-A3B GGUF 时，要同时
+  传 `--family qwen4-35b-a3b --model <QUANT>`。
+- **Docker Compose 笔记。** 在 Docker Compose 里添加或更改草稿器挂载（如 `/mtp`）时，用
+  `docker compose up -d` 重建容器而不是 `docker compose restart`：`restart` 复用现有容器
+  及其原始挂载。
+- **12 月 7 日（`1207`）`q4_0` 打包与 `--spec` 笔记（RTX 5090 成对 A/B、`UD-Q4_K_XL`、
+  `--kv int8`、`--spec-min-p 0.5`）。** 用 `tools/qwen4_mtp_rt.py --experts q4_0` 打包
+  `MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf` 把 MTP 运行时从 `923.4 MB` 缩到 `520.7 MB`
+  （`-402.7 MB` 显存，为 `UD-Q4_K_XL` 上 `+193` 个常驻专家、`UD-IQ4_XS` 上 `+236` 或
+  `UD-IQ3_XXS` 上 `+291` 腾出空间），同时 `T=0` 下快 `+2.0%`（`848.7` 对 `831.5 tok/s`、
+  草稿接受率 `87.3%` 对 `87.0%`，相等或更高）。Strata 全局保留
+  `qwen4_fit.MTP_SPEC_DEFAULT = 3`，因为 12-24 GB 的卡在 `--spec 4` 下散文或代码可能倒退；
+  在 RTX 5090 这类高带宽 32 GB+ 卡上，`--spec 4` 配 `--spec-min-p 0.5` 在 `T=0` 下提升
+  `+7.3%`（`777.0 -> 833.9 tok/s`，6/6 工作负载）、`T=0.6` 下提升 `+7.1%`
+  （`693.6 -> 742.9 tok/s`）。
 
 ## 10. CPU 上的视觉（图片阅读器）、常驻 RAM
 

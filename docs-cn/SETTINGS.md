@@ -1,6 +1,6 @@
 # 引擎设置
 
-> 译自 [docs/SETTINGS.md](../docs/SETTINGS.md)｜基线 commit `53f5815`（2026-12-14 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
+> 译自 [docs/SETTINGS.md](../docs/SETTINGS.md)｜基线 commit `a88dd18`（2026-12-15 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
 
 <!-- Generated from terminal/data/settings-register.json by tools/settings_register.py --docs. Do not edit by hand; change the register. -->
 
@@ -11,7 +11,7 @@
 数字或词语像任何环境变量一样设置，例如 `STRATA_KVA=1`。在 Terminal 里，`strata launch --set NAME=value`
 把它放进模型的运行配置。
 
-## 可以打开的开关（619）
+## 可以打开的开关（667）
 
 不设就是关。最后一列说明每一个在哪里有描述。
 
@@ -35,6 +35,8 @@
 | `STRATA_BATCH_ASYNC_COMMIT` | 开 / 关 | NVIDIA 与 AMD | [DETAILS.md](../docs/DETAILS.md) |
 | `STRATA_BATCH_DECODE_SHARE` | 数字 | NVIDIA 与 AMD、Intel Arc | [BATCHING.md](../docs/BATCHING.md), [QWEN4_35B.md](QWEN4_35B.md) |
 | `STRATA_BATCH_FIXED_GRAPH` | 数字 | NVIDIA 与 AMD | - |
+| `STRATA_BATCH_ITL_MIN_CHUNK` | 数字 | NVIDIA 与 AMD | [BATCHING.md](../docs/BATCHING.md) |
+| `STRATA_BATCH_ITL_TARGET_MS` | 数字 | NVIDIA 与 AMD | [BATCHING.md](../docs/BATCHING.md) |
 | `STRATA_BATCH_MTP` | 开 / 关 | NVIDIA 与 AMD、Intel Arc | [BATCHING.md](../docs/BATCHING.md), [INTEL.md](INTEL.md) |
 | `STRATA_BATCH_MTP_ATTN_SLOTS` | 数字 | NVIDIA 与 AMD | - |
 | `STRATA_BATCH_MTP_FUSED` | 开 / 关 | NVIDIA 与 AMD | - |
@@ -62,15 +64,25 @@
 | `STRATA_COPY_HIP_PRIO` | 数字 | NVIDIA 与 AMD | - |
 | `STRATA_CUDA_PEER_P2P` | 数字 | NVIDIA 与 AMD | - |
 | `STRATA_CUDA_PEER_PINNED` | 数字 | NVIDIA 与 AMD | - |
+| `STRATA_CUDA_STACK_BYTES` | 数字 | NVIDIA | - |
 | `STRATA_DBG_GDN` | 数字 | NVIDIA 与 AMD | [BATCHING.md](../docs/BATCHING.md) |
 | `STRATA_DENSE_F32` | 数字 | NVIDIA | [COMMUNITY_BENCHMARKS.md](../docs/COMMUNITY_BENCHMARKS.md), [OLDER_GPUS.md](OLDER_GPUS.md), [README.md](../docs/bench-results/2026-10-12-p40-sm61-kernels/README.md) |
 | `STRATA_DENSE_I8_TC` | 数字 | NVIDIA 与 AMD | - |
+| `STRATA_DENSE_I8_TC_FUSE` | 开 / 关 | NVIDIA | - |
+| `STRATA_DENSE_I8_TC_K512` | 开 / 关 | NVIDIA 与 AMD | - |
 | `STRATA_DENSE_I8_TC_L2ACT` | 开 / 关 | NVIDIA 与 AMD | - |
+| `STRATA_DENSE_I8_TC_Q8_ONLY` | 数字 | NVIDIA 与 AMD | - |
 | `STRATA_DENSE_MMQ` | 开 / 关 | NVIDIA 与 AMD、Intel Arc | [AMD_HIP.md](AMD_HIP.md), [DETAILS.md](../docs/DETAILS.md), [prefill-ab.md](../docs/bench-results/2026-10-05-community-gfx1151/prefill-ab.md) |
 | `STRATA_DENSE_XMX` | 开 / 关 | Intel Arc | - |
 | `STRATA_DEQUANT_SIDE` | 开 / 关 | NVIDIA 与 AMD | [DETAILS.md](../docs/DETAILS.md) |
 | `STRATA_DETERMINISTIC` | 开 / 关 | NVIDIA 与 AMD | [DETERMINISTIC.md](DETERMINISTIC.md) |
+| `STRATA_DF2_ATTN_SPLIT` | 开 / 关 | NVIDIA 与 AMD | - |
+| `STRATA_DF2_BATCH_AUTO` | 文本 | NVIDIA 与 AMD | - |
 | `STRATA_DF2_GEMM_TC` | 开 / 关 | NVIDIA 与 AMD | - |
+| `STRATA_DF2_KV_FUSE` | 开 / 关 | NVIDIA 与 AMD | - |
+| `STRATA_DF2_MAX_ACTIVE_SLOTS` | 文本 | NVIDIA 与 AMD | - |
+| `STRATA_DF2_OVERLAP_CTX` | 开 / 关 | NVIDIA 与 AMD | - |
+| `STRATA_DF2_SM120_GEMM` | 开 / 关 | NVIDIA 与 AMD | - |
 | `STRATA_DISJOINT_ADAPT` | 数字 | NVIDIA 与 AMD、Intel Arc | [DISJOINT_EXPERT_CACHE.md](../docs/DISJOINT_EXPERT_CACHE.md), [README.md](../docs/bench-results/2026-10-09-community-rtx-5080-4060ti-0.1.41/README.md) |
 | `STRATA_DMA_BATCH` | 数字 | NVIDIA 与 AMD | [BATCHED_DMA.md](../docs/BATCHED_DMA.md), [DETAILS.md](../docs/DETAILS.md) |
 | `STRATA_DOWN_WS` | 开 / 关 | NVIDIA 与 AMD | [OLDER_GPUS.md](OLDER_GPUS.md), [release-notes-0.2.7.md](../docs/release-notes-0.2.7.md) |
@@ -80,6 +92,7 @@
 | `STRATA_EP_MIRROR` | 开 / 关 | Intel Arc | [INTEL.md](INTEL.md) |
 | `STRATA_EP_PREFILL_PUSH` | 开 / 关 | Intel Arc | [INTEL.md](INTEL.md) |
 | `STRATA_EP_PREFILL_REDUCE` | 开 / 关 | Intel Arc | [INTEL.md](INTEL.md) |
+| `STRATA_EVICT_VRAM_PAGE_CACHE` | 开 / 关 | NVIDIA 与 AMD | - |
 | `STRATA_EXACT` | 开 / 关 | NVIDIA 与 AMD | - |
 | `STRATA_EXCHANGE_ROTATE` | 开 / 关 | NVIDIA 与 AMD、Intel Arc、CPU | [DETAILS.md](../docs/DETAILS.md), [EXCHANGE_ROTATION.md](../docs/EXCHANGE_ROTATION.md), [README.md](../docs/bench-results/2026-10-06-community-2x-rx-7900-gre/README.md) |
 | `STRATA_EXPDEC_MINB` | 数字 | NVIDIA 与 AMD | [EXPERTDEC.md](../docs/EXPERTDEC.md) |
@@ -101,7 +114,9 @@
 | `STRATA_GDN_DEFERRED` | 开 / 关 | NVIDIA 与 AMD | - |
 | `STRATA_GDN_NORM_WARP` | 开 / 关 | NVIDIA 与 AMD | - |
 | `STRATA_GDN_PIPELINE` | 数字 | NVIDIA 与 AMD、Intel Arc | [GDN_CONTRACT.md](../docs/GDN_CONTRACT.md) |
+| `STRATA_GDN_PIPE_T8` | 开 / 关 | NVIDIA 与 AMD | [DETAILS.md](../docs/DETAILS.md) |
 | `STRATA_GDN_REC_HEADS` | 开 / 关 | NVIDIA 与 AMD、Intel Arc | [AMD_HIP.md](AMD_HIP.md) |
+| `STRATA_GDN_TC_ANY_SMS` | 数字 | NVIDIA 与 AMD | - |
 | `STRATA_GDN_TC_TILES4` | 开 / 关 | NVIDIA 与 AMD | - |
 | `STRATA_GDN_W64_PIPE` | 数字 | NVIDIA 与 AMD | [DETAILS.md](../docs/DETAILS.md) |
 | `STRATA_GFX1030_EXP8` | 文本 | AMD | - |
@@ -110,6 +125,9 @@
 | `STRATA_GFX12_RING` | 开 / 关 | AMD | [DETAILS.md](../docs/DETAILS.md) |
 | `STRATA_GFX906_ATTN_QUERY_SWIZZLE` | 开 / 关 | AMD | [AMD_HIP.md](AMD_HIP.md), [README.md](../docs/bench-results/2026-10-08-gfx906-qsa-query-swizzle/README.md) |
 | `STRATA_GFX906_ATTN_REDUCE12` | 开 / 关 | AMD | [AMD_HIP.md](AMD_HIP.md) |
+| `STRATA_GREEN_PREFILL_MIN_TOKENS` | 数字 | NVIDIA | [BATCHING.md](../docs/BATCHING.md) |
+| `STRATA_GREEN_PREFILL_SMS` | 数字 | NVIDIA | [BATCHING.md](../docs/BATCHING.md) |
+| `STRATA_GR_DOWN_NOSPILL` | 开 / 关 | NVIDIA 与 AMD | - |
 | `STRATA_GR_DOWN_TG` | 数字 | NVIDIA 与 AMD | [DETAILS.md](../docs/DETAILS.md), [DGX_SPARK_LINUX.md](DGX_SPARK_LINUX.md) |
 | `STRATA_GR_FUSED` | 开 / 关 | NVIDIA 与 AMD、Intel Arc | [INTEL.md](INTEL.md), [README.md](../docs/bench-results/2026-12-05-community-rx-9070-xt-linux-hip/README.md) |
 | `STRATA_GR_Q8_DOWN_MODE` | 数字 | NVIDIA 与 AMD | [DETAILS.md](../docs/DETAILS.md), [NVIDIA_V100.md](NVIDIA_V100.md) |
@@ -139,7 +157,9 @@
 | `STRATA_HC_Q8_FAST` | 文本 | NVIDIA 与 AMD | [DETAILS.md](../docs/DETAILS.md) |
 | `STRATA_HC_Q8_Q4` | 数字 | NVIDIA 与 AMD | [DETAILS.md](../docs/DETAILS.md) |
 | `STRATA_HC_Q8_TC` | 数字 | NVIDIA 与 AMD | - |
+| `STRATA_HC_Q8_UP_FAST` | 数字 | NVIDIA 与 AMD | - |
 | `STRATA_HC_REQ8` | 开 / 关 | NVIDIA 与 AMD | [DETAILS.md](../docs/DETAILS.md) |
+| `STRATA_HC_SOA128` | 开 / 关 | NVIDIA 与 AMD | [DETAILS.md](../docs/DETAILS.md) |
 | `STRATA_HEAD_HOST` | 开 / 关 | NVIDIA 与 AMD | - |
 | `STRATA_HEAD_WIDE2` | 开 / 关 | NVIDIA 与 AMD | - |
 | `STRATA_HIPBLASLT_MOE_MIN_B` | 数字 | AMD | - |
@@ -298,6 +318,7 @@
 | `STRATA_IO_PREFETCH_DEPTH` | 数字 | NVIDIA 与 AMD | [DETAILS.md](../docs/DETAILS.md) |
 | `STRATA_IQ3S_MT1` | 开 / 关 | CPU | [DETAILS.md](../docs/DETAILS.md) |
 | `STRATA_IQ3S_WIDE` | 数字 | Intel Arc | [INTEL.md](INTEL.md) |
+| `STRATA_IQ3_SH9` | 数字 | NVIDIA 与 AMD | - |
 | `STRATA_IQ512_FUSED_MAX` | 数字 | CPU | - |
 | `STRATA_IQ_DECODE_FAST` | 开 / 关 | Intel Arc | [INTEL.md](INTEL.md) |
 | `STRATA_IQ_DECODE_FAST_FMTS` | 开 / 关 | Intel Arc | [INTEL.md](INTEL.md) |
@@ -316,9 +337,12 @@
 | `STRATA_KVA_SUFFIX` | 数字 | NVIDIA 与 AMD | [KVA.md](KVA.md) |
 | `STRATA_KV_GROW` | 开 / 关 | NVIDIA 与 AMD、Intel Arc | [DETAILS.md](../docs/DETAILS.md) |
 | `STRATA_KV_GROW_HOLD` | 数字 | NVIDIA 与 AMD | - |
+| `STRATA_KV_HOST_LAZY` | 开 / 关 | NVIDIA 与 AMD | - |
 | `STRATA_KV_HOST_REGISTER` | 开 / 关 | NVIDIA 与 AMD | [DETAILS.md](../docs/DETAILS.md) |
+| `STRATA_KV_HOST_SHRINK` | 开 / 关 | NVIDIA 与 AMD | - |
 | `STRATA_KV_PREFETCH` | 数字 | NVIDIA 与 AMD、Intel Arc | [KV_PREFETCH.md](../docs/KV_PREFETCH.md), [README.md](../docs/bench-results/README.md), [README.md](../docs/bench-results/2026-10-06-community-rtx4090-opt-ins/README.md) |
 | `STRATA_KV_ROT` | 开 / 关 | NVIDIA 与 AMD、Intel Arc | [DETAILS.md](../docs/DETAILS.md), [SPLIT_SERVE.md](SPLIT_SERVE.md) |
+| `STRATA_KV_STREAM_FAST` | 数字 | NVIDIA 与 AMD | - |
 | `STRATA_L32_KDA_SEQ` | 数字 | Intel Arc | - |
 | `STRATA_L32_MTP_ONLINE` | 开 / 关 | NVIDIA 与 AMD | - |
 | `STRATA_L32_SEGMENTED` | 开 / 关 | NVIDIA 与 AMD | - |
@@ -357,9 +381,16 @@
 | `STRATA_MMVQ_KREG` | 开 / 关 | Intel Arc | [INTEL.md](INTEL.md) |
 | `STRATA_MMVQ_WIDE_32` | 数字 | Intel Arc | [INTEL.md](INTEL.md) |
 | `STRATA_MOE_SH9` | 文本 | NVIDIA 与 AMD | [DETAILS.md](../docs/DETAILS.md) |
+| `STRATA_MTP_2TIER_VOCAB` | 开 / 关 | NVIDIA 与 AMD | - |
+| `STRATA_MTP_COND_GRAPH` | 开 / 关 | NVIDIA | - |
+| `STRATA_MTP_CONF_TAU` | 文本 | NVIDIA 与 AMD | - |
+| `STRATA_MTP_DUAL_STREAM` | 开 / 关 | NVIDIA | - |
+| `STRATA_MTP_FAST_PROB_SAMPLE` | 开 / 关 | NVIDIA | - |
 | `STRATA_MTP_KEEP` | 开 / 关 | NVIDIA 与 AMD | [MULTI_GPU.md](MULTI_GPU.md) |
 | `STRATA_MTP_Q8_SM60` | 开 / 关 | NVIDIA 与 AMD | [release-notes-0.2.7.md](../docs/release-notes-0.2.7.md) |
 | `STRATA_MTP_ROOM_MIN` | 数字 | NVIDIA 与 AMD | [DETAILS.md](../docs/DETAILS.md) |
+| `STRATA_MTP_STOCH_TAU` | 文本 | NVIDIA 与 AMD | - |
+| `STRATA_NATIVE_DENSE_ARENA` | 文本 | NVIDIA 与 AMD | - |
 | `STRATA_NIB_GU_PROTO` | 数字 | NVIDIA 与 AMD | [OLDER_GPUS.md](OLDER_GPUS.md) |
 | `STRATA_NO_ARENA_THP` | 开 / 关 | NVIDIA 与 AMD、Intel Arc | [QWEN4_35B.md](QWEN4_35B.md), [TROUBLESHOOTING.md](TROUBLESHOOTING.md), [README.md](../docs/bench-results/2026-10-12-community-gfx1103/README.md) |
 | `STRATA_NO_AVXVNNI` | 数字 | CPU | [DETAILS.md](../docs/DETAILS.md) |
@@ -407,11 +438,17 @@
 | `STRATA_PF_I8` | 开 / 关 | Intel Arc | [INTEL_INT8_EXPERTS.md](INTEL_INT8_EXPERTS.md) |
 | `STRATA_PF_MXFP8` | 数字 | NVIDIA 与 AMD | - |
 | `STRATA_PF_MXFP8_CACHE_MIB` | 数字 | NVIDIA 与 AMD | - |
+| `STRATA_PF_MXFP8_HCDOWN` | 开 / 关 | NVIDIA 与 AMD | - |
+| `STRATA_PF_MXFP8_IQD` | 数字 | NVIDIA 与 AMD | - |
 | `STRATA_PF_MXFP8_MIN_T` | 数字 | NVIDIA 与 AMD | - |
 | `STRATA_PF_MXFP8_MOE` | 数字 | NVIDIA 与 AMD | - |
+| `STRATA_PF_MXFP8_MOE_V2` | 开 / 关 | NVIDIA 与 AMD | - |
+| `STRATA_PF_MXFP8_N512` | 开 / 关 | NVIDIA 与 AMD | - |
+| `STRATA_PF_OWN_CHUNK` | 数字 | NVIDIA 与 AMD | - |
 | `STRATA_PF_P1A_FL3` | 开 / 关 | NVIDIA 与 AMD | - |
 | `STRATA_PF_P1A_L2` | 开 / 关 | NVIDIA 与 AMD | - |
 | `STRATA_PF_PEER_CPU` | 数字 | NVIDIA 与 AMD | - |
+| `STRATA_PF_R16` | 开 / 关 | NVIDIA | - |
 | `STRATA_PF_SG_DOT` | 开 / 关 | NVIDIA | - |
 | `STRATA_PF_SWITCH_MIN_T` | 数字 | NVIDIA 与 AMD、Intel Arc | [AMD_HIP.md](AMD_HIP.md), [STRIX_HALO.md](STRIX_HALO.md), [README.md](../docs/bench-results/2026-10-09-community-4x-rx-7900-xt/README.md) |
 | `STRATA_PF_WMMA` | 开 / 关 | NVIDIA | [NVIDIA_V100.md](NVIDIA_V100.md), [README.md](../docs/bench-results/2026-10-07-v100-prompt-experts/README.md) |
@@ -456,8 +493,11 @@
 | `STRATA_PREFILL_STREAM_ALL` | 开 / 关 | Intel Arc | [INTEL.md](INTEL.md) |
 | `STRATA_PREFILL_YIELD_TOKENS` | 文本 | NVIDIA 与 AMD | - |
 | `STRATA_PREFILL_YIELD_TOKENS_EXACT` | 文本 | NVIDIA 与 AMD | - |
+| `STRATA_PREFIX_AUTO_CKPT` | 开 / 关 | NVIDIA 与 AMD | - |
+| `STRATA_PREFIX_COW` | 文本 | NVIDIA 与 AMD | - |
 | `STRATA_PRIMARY_DEVICE` | 数字 | NVIDIA 与 AMD | [SECOND_GPU.md](SECOND_GPU.md) |
 | `STRATA_PROMPT_ATTN_IMMA` | 开 / 关 | NVIDIA 与 AMD | [DETAILS.md](../docs/DETAILS.md) |
+| `STRATA_PROMPT_ATTN_P2` | 数字 | NVIDIA 与 AMD | - |
 | `STRATA_PROMPT_ATTN_UNION` | 数字 | Intel Arc | [INTEL.md](INTEL.md) |
 | `STRATA_PROMPT_DIRECT` | 开 / 关 | NVIDIA 与 AMD | [QUANTS.md](QUANTS.md) |
 | `STRATA_PW_WITH_BATCH` | 开 / 关 | NVIDIA 与 AMD、Intel Arc | [DETAILS.md](../docs/DETAILS.md), [INTEL.md](INTEL.md) |
@@ -531,6 +571,7 @@
 | `STRATA_QSA_PA_V3` | 数字 | NVIDIA 与 AMD | [DETAILS.md](../docs/DETAILS.md) |
 | `STRATA_QSA_SCORES_TRANSPOSED` | 文本 | Intel Arc | [INTEL.md](INTEL.md) |
 | `STRATA_QSA_SPLIT_ATTN` | 数字 | NVIDIA 与 AMD | [DETAILS.md](../docs/DETAILS.md) |
+| `STRATA_QSA_SPLIT_MAX_SP` | 数字 | NVIDIA 与 AMD | - |
 | `STRATA_QSA_TOPK_SCAN` | 文本 | Intel Arc | [INTEL.md](INTEL.md) |
 | `STRATA_QSA_VERIFY_SHARE` | 开 / 关 | NVIDIA 与 AMD | - |
 | `STRATA_QSA_VERIFY_SHARE_EXACT` | 文本 | NVIDIA 与 AMD | - |
@@ -557,6 +598,8 @@
 | `STRATA_RESIDENT_PLAN_FAST` | 开 / 关 | NVIDIA 与 AMD | - |
 | `STRATA_ROCBLAS_TUNING` | 开 / 关 | AMD | [AMD_HIP.md](AMD_HIP.md), [README.md](../docs/bench-results/2026-10-05-rdna2-rocblas-table/README.md), [README.md](../docs/bench-results/2026-10-06-community-2x-rx-6900xt-0.1.40.1/README.md) |
 | `STRATA_ROCBLAS_VERBOSE` | 文本 | AMD | [AMD_HIP.md](AMD_HIP.md), [README.md](../docs/bench-results/2026-10-05-rdna2-rocblas-table/README.md) |
+| `STRATA_ROPE_TABLE_SKIP` | 开 / 关 | NVIDIA 与 AMD | - |
+| `STRATA_ROUTER_FUSED` | 数字 | NVIDIA 与 AMD | - |
 | `STRATA_ROUTER_WIDE` | 开 / 关 | NVIDIA 与 AMD | - |
 | `STRATA_ROUTE_PER_TOKEN` | 开 / 关 | NVIDIA 与 AMD、Intel Arc | [AMD_HIP.md](AMD_HIP.md) |
 | `STRATA_ROUTE_PRIOR` | 文本 | NVIDIA 与 AMD | [DETAILS.md](../docs/DETAILS.md), [release-notes-0.2.0.md](../docs/release-notes-0.2.0.md), [release-notes-0.2.7.md](../docs/release-notes-0.2.7.md) |
@@ -573,6 +616,10 @@
 | `STRATA_SELECT_TWO_PASS_CHECK` | 开 / 关 | NVIDIA 与 AMD | [DETAILS.md](../docs/DETAILS.md) |
 | `STRATA_SELECT_TWO_PASS_MIN` | 数字 | NVIDIA 与 AMD | [DETAILS.md](../docs/DETAILS.md) |
 | `STRATA_SELECT_XMX` | 开 / 关 | Intel Arc | [INTEL.md](INTEL.md) |
+| `STRATA_SHARED_KV_CELLS` | 数字 | NVIDIA 与 AMD | - |
+| `STRATA_SHARED_KV_POOL` | 开 / 关 | NVIDIA 与 AMD | - |
+| `STRATA_SLOT_KV_ELASTIC` | 开 / 关 | NVIDIA 与 AMD | - |
+| `STRATA_SLOT_SLIM` | 文本 | NVIDIA 与 AMD | - |
 | `STRATA_SM100_PERF` | 开 / 关 | NVIDIA | - |
 | `STRATA_SM120_5070` | 文本 | NVIDIA 与 AMD | [DETAILS.md](../docs/DETAILS.md) |
 | `STRATA_SM120_UNMEASURED` | 开 / 关 | NVIDIA 与 AMD | [DETAILS.md](../docs/DETAILS.md) |
@@ -607,6 +654,7 @@
 | `STRATA_SUFFIX_DIGIT0` | 数字 | NVIDIA 与 AMD | - |
 | `STRATA_SUFFIX_SHADOW` | 开 / 关 | NVIDIA 与 AMD | [DETAILS.md](../docs/DETAILS.md) |
 | `STRATA_SUFFIX_V2` | 开 / 关 | NVIDIA 与 AMD | [DETAILS.md](../docs/DETAILS.md) |
+| `STRATA_SUFFIX_V3` | 开 / 关 | NVIDIA 与 AMD | - |
 | `STRATA_SYCL_BMG_EXPERT_WINDOW` | 开 / 关 | Intel Arc | [INTEL.md](INTEL.md) |
 | `STRATA_SYCL_GEMM_STAGE` | 开 / 关 | Intel Arc | [INTEL.md](INTEL.md) |
 | `STRATA_SYCL_NO_GRAPH` | 开 / 关 | Intel Arc | [INTEL.md](INTEL.md) |
@@ -637,7 +685,7 @@
 | `STRATA_WATCHDOG_S` | 文本 | NVIDIA 与 AMD、Intel Arc | [DETAILS.md](../docs/DETAILS.md) |
 | `STRATA_WDDM_BUDGET` | 数字 | AMD、Intel Arc | [AMD_HIP.md](AMD_HIP.md) |
 
-## 回到更早行为的开关（269）
+## 回到更早行为的开关（270）
 
 这些行为默认开启。设置开关会回到更早的行为；register 里的备注说明哪个版本让它成为默认。
 
@@ -859,6 +907,7 @@
 | `STRATA_QFUSE_HC_LOCAL` | 文本 | NVIDIA 与 AMD | v0.2.16 | - |
 | `STRATA_QSA_EARLY_EXIT` | 数字 | NVIDIA 与 AMD、Intel Arc | v0.2.16 | - |
 | `STRATA_QSA_FUSE_NR` | 开 / 关 | NVIDIA 与 AMD | v0.2.16 | - |
+| `STRATA_QSA_SPLIT_FUSE_Q8` | 开 / 关 | NVIDIA 与 AMD | - | - |
 | `STRATA_RDNA23_CPU_MOE` | 开 / 关 | NVIDIA 与 AMD | v0.2.29 | [AMD_HIP.md](AMD_HIP.md) |
 | `STRATA_RDNA23_HC` | 开 / 关 | NVIDIA 与 AMD | v0.2.29 | [AMD_HIP.md](AMD_HIP.md) |
 | `STRATA_RDNA23_KEEP_PCIE` | 开 / 关 | NVIDIA 与 AMD | v0.2.29 | [AMD_HIP.md](AMD_HIP.md) |
