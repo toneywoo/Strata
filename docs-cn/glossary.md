@@ -58,3 +58,7 @@
 | Measured on | 在以下环境测得 | 测量标注模板句 |
 | Strata version | Strata 版本 | |
 | workload | 负载 | |
+| one engine | 单一引擎 | 0.2.32 起 Qwen4 在主路线的决定 |
+| main route | 主路线 | 主 `strata` 引擎路线 |
+| capability word | 能力词 | 引擎 manifest 声明的能力字，如 `strata_vision` |
+| owner | 所有者 | 项目负责人 |

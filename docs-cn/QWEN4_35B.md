@@ -1,10 +1,26 @@
 # 3x Tesla V100 上的 Qwen4-35B-A3B（q4_lite）
 
-> 译自 [docs/QWEN4_35B.md](../docs/QWEN4_35B.md)｜基线 commit `a88dd18`（2026-12-15 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
+> 译自 [docs/QWEN4_35B.md](../docs/QWEN4_35B.md)｜基线 commit `5b5df5c`（2026-12-16 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
 
 Qwen4-35B-A3B 是 `qwen4exp` 架构上 `q4_lite` 形状的第一个公开模型。引擎有这个形状
 （`-DSTRATA_GEOMETRY=q4_lite`）；已发布的 GGUF 需要先做三个转换。本页是在 3x
 V100-PCIE-16GB（GPU 1-3、合计 48 GiB）、CUDA 12.6、引擎 0.1.73 上运行过的配方。
+
+## 0. 单一引擎（0.2.32 发布）
+
+所有者决定（2026-12-14）：在 NVIDIA（CUDA）、Intel Arc（SYCL）与 Mac（Metal）上，每个 Qwen4-35B-A3B 情形都跑在主 `strata` 引擎上，这些包里不再有 `strata-q4-lite`。
+
+| 后端 | Compact / Balanced / Ultra（`.strata`） | UD 与 GSQ-RCO GGUF 构建 |
+|---|---|---|
+| NVIDIA（CUDA） | 主 `strata`，总是如此：稠密的一半在安装时转换一次，路由专家就地从 `.strata` 文件运行（装不进卡的那些留在宿主 RAM、由 CPU 池运行）。没有关于卡、RAM、文件（v2 或 v3）、图片或同时多请求的规则。 | `strata` |
+| Intel Arc（SYCL） | 主 `strata`，总是如此，图片由包里的 CPU `strata-vision` 读（能力词 `strata_vision`；旧的 0.1.79 / 0.1.80 包没有读取器：图片关着，直到引擎更新），没有 Loop。层级列在 UD 构建之后，UD 构建仍是推荐。 | `strata` |
+| Mac（Metal） | `strata` 通过转换后的 GGUF（不变） | `strata` |
+| AMD（HIP） | `strata-q4-lite`，不变，直到所有者把 AMD 交出去（`STRATA_QWEN4_ON_MAIN=1` 仍能把一个层级放上主引擎） | `strata` |
+
+- 代码里的开关是 `qwen4_family.Q4LITE_BACKENDS = ("hip",)`；打包里是 `package_engine.Q4LITE_PACKAGE_BACKENDS = ("hip",)`（另一个后端的、含有 `strata-q4-lite` 的 q4_lite 包会被拒绝）。
+- 仍指名 `strata-q4-lite` 的已保存运行配置照旧运行，直到它自己转到主引擎（应用里首次 Load、`strata models move-to-main` 或 `strata update`）；转移不下载任何东西。已安装引擎旧于主路线（没有 `strata_on_main` 词）会把转移挡住，Models 页说"需要更新的引擎"。
+- NVIDIA 上默认的同时请求数就是按 fit 定出的那个（`qwen4_family.parallel_for`：q4-lite 规则对该卡与上下文的数字、至多 8、批处理窗口）；用户可以要更多（`--batch N`，见下文"主路由上同时处理多个请求"）。规则的输入与 q4-lite 的一样、照用：对主路线取保守一侧。
+- `STRATA_QWEN4_ON_MAIN=0` 在 NVIDIA、Intel 与 Mac 上什么都不改：没有 `strata-q4-lite` 可以把层级交给它。
 
 ## 1. 构建
 
@@ -122,6 +138,26 @@ Q8_0/Q5_K/Q4_K/IQ4_XS 字节不重新量化。PLE/engram 表（`per_layer_token_
 8 槽 1M 的运行把 K/V 保持在每槽 1.29 GiB 的钉住 RAM（合计 10.3 GiB）、专家 arena 在 RAM，
 落在三块卡 16 GiB 中的 10.2 / 11.5 / 13.1 GiB。同样 256K/8 槽的两块卡：合计 218.5 tok/s、
 用了 13.9 / 14.5 GiB。
+
+### 主路由上同时处理多个请求（`--batch N`，NVIDIA）
+
+跑在主 `strata` 引擎上的层级（装不进卡的 v3 Compact 与 Balanced、NVIDIA 上已安装的 v2 文件）用引擎的批处理槽同时接多个聊天（`"parallel": N`、Terminal 的 `--parallel N`、应用的 Concurrent requests；服务器写 `--batch N`，至多 8 槽）。MTP 草稿器在一个聊天活动时运行；多个聊天时，每个聊天每步解码一个 token（`--batch-mtp` 是选择性开启的，而且在每个专家都在显存里时没有起作用）。图片在任何聊天里都能用；读取器跑在槽旁边。槽的 K/V 按需映射（引擎自 0.1.80 起对 `.strata` 层级的默认）：此前每个槽预留整个上下文（128K 时 1.55 GiB），24 GB 卡上 4 个聊天每个只跑 17 tok/s。
+
+实测于 2026-12-14，RTX 4090 24 GB、Linux、v3 Compact、经真实服务器（`serve/server.py --engine strata`）、greedy、思考关、200 token、N 个聊天一起起动、提示词约 1K 与 8K token、一次热身之后三次重复、取中位数。合计 tok/s 包含读提示词；每聊天解码 tok/s 在 1K 提示词处。卡被 VRAM 压舱限制在 16 与 12 GB。
+
+| 卡 | N | 主路线，合计 1K / 8K | 主路线，每聊天 | strata-q4-lite `--parallel N`，合计 1K / 8K | q4-lite，每聊天 |
+|---|---|---|---|---|---|
+| 24 GB | 2 | 182 / 89 | 117 | 170 / 84 | 105 |
+| 24 GB | 3 | 218 / 94 | 96 | 214 / 98 | 88 |
+| 24 GB | 4 | 239 / 95 | 80 | 245 / 103 | 79 |
+| 16 GB | 2 | 145 / 76 | 95 | 120 / 46 | 80 |
+| 16 GB | 3 | 163 / 62 | 73 | 123 / 40 | 58 |
+| 16 GB | 4 | 181 / 82 | 64 | 120 / 36 | 45 |
+| 12 GB | 2 | 106 / 63 | 71 | 51 / 15 | 40 |
+| 12 GB | 3 | 117 / 66 | 54 | 56 / 16 | 28 |
+| 12 GB | 4 | 122 / 66 | 42 | 43 / 13 | 15 |
+
+回答：全部专家在显存里时，四个聊天里有三个在 greedy 解码下与它们单独跑的回答相同（引擎的 `tools/batch_test.py`、200 token、4 槽与 2 槽）；第四个在批处理窗口的第 7 个 token 处翻转，旧的静态槽在 2 槽时也一样。专家装不进卡的地方，CPU 与 GPU 的舍入误差表现不同，一个聊天的 token 可能随运行而不同。
 
 ## 7. 8 条流合计 2M 的 KV（优化过程）
 

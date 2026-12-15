@@ -1,6 +1,6 @@
 # Intel Arc 上的 Strata：SYCL 引擎
 
-> 译自 [docs/INTEL.md](../docs/INTEL.md)｜基线 commit `7db5058`｜2026-12-13 译｜[索引与约定](INDEX.md)
+> 译自 [docs/INTEL.md](../docs/INTEL.md)｜基线 commit `5b5df5c`（2026-12-16 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
 
 本页面向从源码构建 Intel Arc 引擎或在容器里运行它的人，以及维护这个移植的人。已发布的
 Linux 引擎包从 [INTEL_ARC.md](INTEL_ARC.md) 开始。
@@ -370,6 +370,11 @@ SQ-20 上给出一个结果。AMD 与 Apple Metal 也可重复。
   PC 的 oneAPI 运行时、不是容器的。它不起动时，服务器带一行日志回退到 CPU 读取器。它占
   专家要用的显存，这就是规则只把它给 24 GB 卡的原因。没有人在 24 GB 或更大的卡上运行过
   它。
+- **主 `strata` 路线上的 Qwen4-35B-A3B 层级（0.2.32、单一引擎）。**Intel Arc 卡上的每个 Compact / Balanced / Ultra 层级都跑在主 `strata` 上；SYCL 包不再带 `strata-q4-lite`
+  （所有者决定，2026-12-14）。q4_lite 引擎包（组件 `strata-q4-lite`）把上面的 CPU 读取器 `strata-vision` 放在 `strata` 旁边，它的 manifest 声明能力词 `strata_vision`。
+  读图默认开：运行配置的 `vision` 节起动 `strata-vision`（CPU、无 `--gpu`、每张图最多 1024 个图片 token，与 CUDA 主路线一样；保留的 `--vision-tokens` 值获胜），`strata --vision`
+  像 CUDA 引擎那样取它的嵌入。旧包（0.1.79、0.1.80）不声明那个词、也不带读取器：层级在主路线上图片关着跑，直到引擎更新；带图片的已保存 q4-lite 配置会转到主路线且不带图片（说明一次）。
+  Control 依据已安装引擎的 manifest（`qwen4_family.main_route_reads_pictures`）决定，从不只看表。
 - **Battlemage 上的已知风险。**Arc Pro B70 上的第一张图片（引擎 0.1.45、IQ3_S、CPU 读取器）
   记录了一次 xe 引擎复位（ccs + bcs）与 `Fault response: Unsuccessful -EINVAL`，请求以 503
   结束。此后再没有人看过它。Setup 与 `strata launch` 打印一行简单说明：这块卡对 Strata 是
@@ -485,6 +490,7 @@ oneMKL 时，对已安装的库重跑 oneMKL 的 split/merged、direct 与 gate/
 | `STRATA_UMA` | 来自设备 | `1` / `0`：把 GPU 规划为共享系统 RAM 的（集成 GPU）或一块卡。Linux。见 [INTEL_ARC.md](INTEL_ARC.md#integrated-arc-gpus-lunar-lake-xe2-and-panther-lake-xe3) |
 | `STRATA_UMA_HEADROOM_GIB` | 6 | 在这样的 GPU 上，引擎定缓存大小时留出的空闲 RAM GiB |
 | `STRATA_PF_XMX` | Alchemist 上 2 | 分组 XMX 专家启动；`0` 关、`1` 先反量化 |
+| `STRATA_PF_KQ_GROUP` | 对 Battlemage 上没有 oneMKL 的构建（Windows 包）中的 kquants（GSQ-RCO-Q3_K_XXS / Q3_K / Q3_K_XL / Q4_K_S）开；oneMKL 构建中关 | 把它们的 Q2_K / Q3_K / Q2_0 专家层放到分组 XMX GEMM 上而不是一次一个专家（B70：提示词 x1.07 到 x2.5，输出相同）。`0` 关、`1` 开（在 oneMKL 构建里也可，未在那里测量）。只有这四个构建有这种层；`STRATA_PF_XMX` 设不设自行决定 |
 | `STRATA_SYCL_NO_XMX` | 关（XMX 开） | Inkling 2 Mini 引擎：`1` 关掉 oneMKL XMX 矩阵路径。在 Alchemist 卡上这让提示词读取在运行之间可重复，约为提示词速度的 60%（[上文](#alchemist-卡上可重复的回答inkling-2-mini)）。`INK_SYCL_NO_XMX=1` 是旧名字 |
 | `STRATA_GDN_XE` | Alchemist 上开 | 子组 GDN 递推 |
 | `STRATA_SYCL_GDN_PREFILL_REG_QK` | Level Zero Battlemage 上对 128 宽、16 key/48 value 头的递推在 128 或更多 token 时自动开 | 把两个相继输入载入子组寄存器并按 token 顺序更新 FP32 状态。未设启用自动选择。以 `1` 开头的值在受支持的输入上请求寄存器内核。其他显式值，包括 `0`、空字符串、`on` 与 `true`，选择原来的列内核。 |

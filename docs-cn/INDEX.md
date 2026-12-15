@@ -1,9 +1,11 @@
 # Strata 文档中文译本：索引与约定
 
 本目录（`docs-cn/`）是 `docs/`（指南文档）的中文翻译镜像，供中文读者快速上手与查阅。
-译文基线：fork `toneywoo/Strata` 分支 `cn`，上游基线 commit `a88dd18`（跟踪 Niko1221/Strata，2026-12-15 随上游 main 同步；此前为 `53f5815`，2026-12-14 同步至 v0.2.31）。
+译文基线：fork `toneywoo/Strata` 分支 `cn`，上游基线 commit `5b5df5c`（跟踪 Niko1221/Strata，2026-12-16 随上游 main 同步至 0.2.32；此前为 `a88dd18`，2026-12-15 同步）。
 
 ## 同步记录
+
+- 2026-12-16：`a88dd18` → `5b5df5c`（235 个提交；主线为 0.2.32 发布与 Qwen4"单一引擎"决定——所有者 2026-12-14 决定 NVIDIA、Intel Arc 与 Mac 上的 Compact / Balanced / Ultra 层级一律跑在主 `strata` 引擎、`strata-q4-lite` 只保留在 AMD（HIP）包）。实质内容改动三篇：QWEN4_35B.md——新增"## 0. 单一引擎（0.2.32 发布）"节（后端矩阵表、Q4LITE_BACKENDS 打包开关、已保存配置的一次性转移、parallel_for 默认并发、ON_MAIN=0 无操作）与"### 主路由上同时处理多个请求（`--batch N`，NVIDIA）"节（批处理槽与 K/V 按需映射、RTX 4090 24 GB 实测 9 行表、batch_test 回答一致性）；SETTINGS.md——可以打开的开关 667→672（新增 STRATA_HIP_MMVQ_IL、STRATA_PCIE_FAST_LINK、STRATA_Q4S_PCIE_TIER_KEEP_MIB、STRATA_Q4S_PCIE_TIER_MIB、STRATA_R9700_Q4_EXACT），回到更早行为的开关 270→276（新增 STRATA_PF_KQ_GROUP、STRATA_Q4S_PCIE_TIER、STRATA_Q4S_SWAP_FILE、STRATA_Q4S_TIER_LENT、STRATA_Q4S_TIER_PCIE、STRATA_R9700_Q4），8 行类型改动（QSA_STREAM_OPT、BW_Q4_DF2_EXACT_HEAD、HALO_Q4_PACK、HC_SOA128、SLOT_KV_ELASTIC、SLOT_SLIM、HALO_Q4_GDN_H16、HALO_Q4_GRAPH）、CUDA_STACK_BYTES 数字→开/关、DENSE_I8_TC_FUSE 适用于扩为 NVIDIA 与 AMD、6 行版本列补 v0.2.30、STRATA_QWEN4_ON_MAIN 行按单一引擎语义重写；INTEL.md——新增"主 `strata` 路线上的 Qwen4-35B-A3B 层级（0.2.32、单一引擎）"条目与环境变量表 STRATA_PF_KQ_GROUP 行。版本号 0.2.31→0.2.32 散见 10 篇（AI_REFERENCE、AI_SETUP、AMD_HIP、CAPABILITIES、INSTALL、MEDIA_KIT、README、SOURCE_INSTALL、STRIX_HALO、TROUBLESHOOTING），CAPABILITIES 版本行改为"Control 与引擎 0.1.81"。根 README.md（官方 docs/lang/ 自带 zh-CN）与 docs/lang/*、docs/data/release.json 不在译本范围。已译 13 篇并更新头注；SETTINGS 两表行数核对（672/276）与上游计数一致。
 
 - 2026-12-15：`53f5815` → `a88dd18`（99 个提交；BATCHING.md 与 DETAILS.md 属跳过清单）。实质改动两篇：QWEN4_35B.md——新增"显式独立 MTP sidecar、手动 BF16 拉取与 12 月 7 日（`1207`）笔记"一节（`--mtp-sidecar`/`STRATA_QWEN4_MTP_SIDECAR` 及优先级、mtp_fetch.py 手动拉取 BF16 张量与 Unsloth `252c8a4e` 钉住、Docker Compose 需重建容器的笔记、`q4_0` 打包与 `--spec 4` 的 RTX 5090 实测）；SETTINGS.md——"可以打开的开关"计数 619→667、新增 47 行（ITL 批处理、DF2、MXFP8、MTP、KV host、共享 KV 池等，多数无文档链接），"回到更早行为的开关"269→270（新增 `STRATA_QSA_SPLIT_FUSE_Q8`）。对应两篇译文已更新并改头注。
 
