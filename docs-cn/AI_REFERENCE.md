@@ -1,8 +1,8 @@
 # 面向 AI 工具与自动读者的 Strata 参考
 
-> 译自 [docs/AI_REFERENCE.md](../docs/AI_REFERENCE.md)｜基线 commit `5b5df5c`（2026-12-16 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
+> 译自 [docs/AI_REFERENCE.md](../docs/AI_REFERENCE.md)｜基线 commit `51c71e1`（2026-12-16 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
 
-上次审查：2026 年 11 月 7 日，对照 0.2.32 发布树（应用与 Terminal 0.2.32；Control 0.1.81、
+上次审查：2026 年 11 月 7 日，对照 0.2.32 发布树（应用与 Terminal 0.2.32；Control 0.1.82、
 引擎 0.1.81）。应用、Control 与引擎版本不同；以发布说明和已安装组件信息为准。本页承载简短的
 [README](../README.md) 背后的技术上下文。为用户安装 Strata 用
 [AI_SETUP.md](AI_SETUP.md)，仓库工作用 [AGENTS.md](../AGENTS.md)，文章或视频用
