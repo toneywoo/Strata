@@ -1,6 +1,6 @@
 # 引擎设置
 
-> 译自 [docs/SETTINGS.md](../docs/SETTINGS.md)｜基线 commit `5b5df5c`（2026-12-16 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
+> 译自 [docs/SETTINGS.md](../docs/SETTINGS.md)｜基线 commit `4f07a6b`（2026-12-17 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
 
 <!-- Generated from terminal/data/settings-register.json by tools/settings_register.py --docs. Do not edit by hand; change the register. -->
 
@@ -11,7 +11,7 @@
 数字或词语像任何环境变量一样设置，例如 `STRATA_KVA=1`。在 Terminal 里，`strata launch --set NAME=value`
 把它放进模型的运行配置。
 
-## 可以打开的开关（672）
+## 可以打开的开关（683）
 
 不设就是关。最后一列说明每一个在哪里有描述。
 
@@ -50,7 +50,7 @@
 | `STRATA_BW_Q4` | 开 / 关 | NVIDIA 与 AMD | [DETAILS.md](../docs/DETAILS.md) |
 | `STRATA_BW_Q4_DF2_CHAIN_THRESH` | 数字 | NVIDIA 与 AMD | - |
 | `STRATA_BW_Q4_DF2_EXACT_HEAD` | 文本 | NVIDIA 与 AMD | - |
-| `STRATA_BW_Q4_EXACT` | 文本 | NVIDIA 与 AMD | - |
+| `STRATA_BW_Q4_EXACT` | 开 / 关 | NVIDIA 与 AMD | - |
 | `STRATA_BW_Q4_WIN_NS` | 开 / 关 | NVIDIA 与 AMD | - |
 | `STRATA_CACHE_DIR` | 开 / 关 | Intel Arc | [INTEL_INT8_EXPERTS.md](INTEL_INT8_EXPERTS.md) |
 | `STRATA_CACHE_MESSAGE_BOUNDARY` | 数字 | NVIDIA 与 AMD、Intel Arc | [MESSAGE_BOUNDARY_CACHE.md](../docs/MESSAGE_BOUNDARY_CACHE.md), [PROMPT_CACHE_TAIL.md](../docs/PROMPT_CACHE_TAIL.md) |
@@ -399,7 +399,7 @@
 | `STRATA_NUMA_ARENA` | 开 / 关 | NVIDIA 与 AMD、CPU | [NVIDIA_V100.md](NVIDIA_V100.md) |
 | `STRATA_NV8211` | 文本 | NVIDIA 与 AMD | [DETAILS.md](../docs/DETAILS.md) |
 | `STRATA_NVFP4_DEC_SM120` | 开 / 关 | NVIDIA | - |
-| `STRATA_NV_Q4` | 文本 | NVIDIA 与 AMD | [DETAILS.md](../docs/DETAILS.md), [QWEN4_35B.md](QWEN4_35B.md) |
+| `STRATA_NV_Q4` | 开 / 关 | NVIDIA 与 AMD | [DETAILS.md](../docs/DETAILS.md), [QWEN4_35B.md](QWEN4_35B.md) |
 | `STRATA_NV_Q4_EXACT` | 开 / 关 | NVIDIA 与 AMD | - |
 | `STRATA_OWNED_PRICE` | 开 / 关 | NVIDIA 与 AMD、Intel Arc | [DETAILS.md](../docs/DETAILS.md), [INTEL.md](INTEL.md) |
 | `STRATA_PARK_ASYNC` | 开 / 关 | NVIDIA 与 AMD | [DETAILS.md](../docs/DETAILS.md) |
@@ -556,7 +556,7 @@
 | `STRATA_Q4_SCRATCH_ALIAS_EXACT` | 开 / 关 | NVIDIA 与 AMD | - |
 | `STRATA_Q4_SCREEN_AUTO` | 开 / 关 | NVIDIA 与 AMD | - |
 | `STRATA_Q4_SPECMOEOFF` | 文本 | NVIDIA 与 AMD | - |
-| `STRATA_Q4_SPECMOEOFF_EXACT` | 文本 | NVIDIA 与 AMD | - |
+| `STRATA_Q4_SPECMOEOFF_EXACT` | 开 / 关 | NVIDIA 与 AMD | - |
 | `STRATA_Q4_SPEC_GPU` | 开 / 关 | NVIDIA 与 AMD | - |
 | `STRATA_Q4_STAGE_PROF` | 开 / 关 | Intel Arc | - |
 | `STRATA_Q4_SUBLAYER_MEGA` | 开 / 关 | NVIDIA 与 AMD | - |
@@ -611,6 +611,17 @@
 | `STRATA_ROUTE_RESIDENT` | 开 / 关 | NVIDIA 与 AMD | [DETAILS.md](../docs/DETAILS.md) |
 | `STRATA_ROUTE_RESIDENT_MTP` | 数字 | NVIDIA 与 AMD | [DETAILS.md](../docs/DETAILS.md) |
 | `STRATA_ROUTE_TAIL_RENORM` | 文本 | NVIDIA 与 AMD | - |
+| `STRATA_RTX30_Q4` | 文本 | NVIDIA 与 AMD | - |
+| `STRATA_RTX30_Q4_DEVHITS` | 文本 | NVIDIA | - |
+| `STRATA_RTX30_Q4_GDN_BV8` | 文本 | NVIDIA 与 AMD | - |
+| `STRATA_RTX30_Q4_GDN_RECOV_MS` | 数字 | NVIDIA 与 AMD | - |
+| `STRATA_RTX30_Q4_HYST` | 数字 | NVIDIA 与 AMD | - |
+| `STRATA_RTX30_Q4_LM` | 文本 | NVIDIA 与 AMD | - |
+| `STRATA_RTX30_Q4_LM_BELOW` | 开 / 关 | NVIDIA 与 AMD | - |
+| `STRATA_RTX30_Q4_LM_T` | 开 / 关 | NVIDIA 与 AMD | - |
+| `STRATA_RTX30_Q4_SPEC_EV` | 开 / 关 | NVIDIA 与 AMD | - |
+| `STRATA_RTX30_Q4_STAGE_MIB` | 文本 | NVIDIA 与 AMD | - |
+| `STRATA_RTX30_Q4_STAGE_NBUF` | 文本 | NVIDIA 与 AMD | - |
 | `STRATA_SCORES_HALVE` | 数字 | NVIDIA 与 AMD | [DETAILS.md](../docs/DETAILS.md), [NVIDIA_V100.md](NVIDIA_V100.md) |
 | `STRATA_SCORES_THREAD_TRACE` | 文本 | AMD | [AMD_HIP.md](AMD_HIP.md), [README.md](../docs/bench-results/2026-10-11-gfx1100-qsa-scores/README.md) |
 | `STRATA_SELECT_F16` | 开 / 关 | NVIDIA 与 AMD | [DETAILS.md](../docs/DETAILS.md) |
@@ -684,13 +695,13 @@
 | `STRATA_VERIFY_EARLY_PLE_FLAG` | 数字 | NVIDIA 与 AMD | [release-notes-0.2.2.md](../docs/release-notes-0.2.2.md) |
 | `STRATA_VERIFY_NO_HOST` | 开 / 关 | Intel Arc | [A770_SPEED_SPEC.md](../docs/A770_SPEED_SPEC.md), [INTEL.md](INTEL.md), [INTEL_ARC.md](INTEL_ARC.md) |
 | `STRATA_VERIFY_TIMEOUT_S` | 数字 | NVIDIA 与 AMD | - |
-| `STRATA_VHEAD_BITPLANE` | 数字 | NVIDIA 与 AMD | - |
+| `STRATA_VHEAD_BITPLANE` | 开 / 关 | NVIDIA 与 AMD | - |
 | `STRATA_VOLTA_FOREVER` | 文本 | NVIDIA 与 AMD | - |
 | `STRATA_VRAM_FREE` | 开 / 关 | NVIDIA 与 AMD | [DETAILS.md](../docs/DETAILS.md), [release-notes-0.2.7.md](../docs/release-notes-0.2.7.md) |
 | `STRATA_WATCHDOG_S` | 文本 | NVIDIA 与 AMD、Intel Arc | [DETAILS.md](../docs/DETAILS.md) |
 | `STRATA_WDDM_BUDGET` | 数字 | AMD、Intel Arc | [AMD_HIP.md](AMD_HIP.md) |
 
-## 回到更早行为的开关（276）
+## 回到更早行为的开关（277）
 
 这些行为默认开启。设置开关会回到更早的行为；register 里的备注说明哪个版本让它成为默认。
 
@@ -865,7 +876,7 @@
 | `STRATA_PF_FUSED_Q50` | 开 / 关 | NVIDIA 与 AMD | v0.2.16 | - |
 | `STRATA_PF_FUSED_SM75_IQ` | 开 / 关 | NVIDIA 与 AMD | v0.2.16 | - |
 | `STRATA_PF_FUSED_SM75_KQ` | 开 / 关 | NVIDIA 与 AMD | v0.2.16 | - |
-| `STRATA_PF_KQ_GROUP` | 文本 | Intel Arc | - | [INTEL.md](INTEL.md) |
+| `STRATA_PF_KQ_GROUP` | 文本 | Intel Arc | v0.2.32 | [INTEL.md](INTEL.md) |
 | `STRATA_PF_P1A_PLAIN` | 开 / 关 | NVIDIA 与 AMD | v0.2.19 | - |
 | `STRATA_PF_PLAIN_FLOOR` | 文本 | NVIDIA 与 AMD | v0.2.16 | - |
 | `STRATA_PF_S120_MID_ALL` | 开 / 关 | NVIDIA 与 AMD | v0.2.28 | - |
@@ -885,10 +896,11 @@
 | `STRATA_Q2_WARP` | 开 / 关 | NVIDIA 与 AMD | v0.2.16 | [DETAILS.md](../docs/DETAILS.md) |
 | `STRATA_Q36_CHUNK` | 数字 | NVIDIA 与 AMD | v0.2.16 | [QWEN36.md](QWEN36.md) |
 | `STRATA_Q36_KEEP_STAGING` | 开 / 关 | NVIDIA 与 AMD | v0.2.17 | - |
-| `STRATA_Q4S_PCIE_TIER` | 开 / 关 | NVIDIA 与 AMD | - | - |
-| `STRATA_Q4S_SWAP_FILE` | 开 / 关 | NVIDIA 与 AMD | - | - |
-| `STRATA_Q4S_TIER_LENT` | 开 / 关 | NVIDIA 与 AMD | - | - |
-| `STRATA_Q4S_TIER_PCIE` | 开 / 关 | NVIDIA 与 AMD | - | - |
+| `STRATA_Q4S_PCIE_TIER` | 开 / 关 | NVIDIA 与 AMD | v0.2.32 | - |
+| `STRATA_Q4S_SWAP_FILE` | 开 / 关 | NVIDIA 与 AMD | v0.2.32 | - |
+| `STRATA_Q4S_TIER_LENT` | 开 / 关 | NVIDIA 与 AMD | v0.2.32 | - |
+| `STRATA_Q4S_TIER_PCIE` | 开 / 关 | NVIDIA 与 AMD | v0.2.32 | - |
+| `STRATA_Q4S_WMMA` | 开 / 关 | AMD | - | - |
 | `STRATA_Q4S_XMX` | 数字 | Intel Arc | v0.2.30 | - |
 | `STRATA_Q4_ATTN_EAGER` | 开 / 关 | NVIDIA 与 AMD | v0.2.26 | - |
 | `STRATA_Q4_D_ARGMAX` | 开 / 关 | NVIDIA 与 AMD | v0.2.28 | - |
@@ -917,8 +929,8 @@
 | `STRATA_QFUSE_HC_LOCAL` | 文本 | NVIDIA 与 AMD | v0.2.16 | - |
 | `STRATA_QSA_EARLY_EXIT` | 数字 | NVIDIA 与 AMD、Intel Arc | v0.2.16 | - |
 | `STRATA_QSA_FUSE_NR` | 开 / 关 | NVIDIA 与 AMD | v0.2.16 | - |
-| `STRATA_QSA_SPLIT_FUSE_Q8` | 开 / 关 | NVIDIA 与 AMD | - | - |
-| `STRATA_R9700_Q4` | 文本 | NVIDIA 与 AMD | - | - |
+| `STRATA_QSA_SPLIT_FUSE_Q8` | 开 / 关 | NVIDIA 与 AMD | v0.2.32 | - |
+| `STRATA_R9700_Q4` | 文本 | NVIDIA 与 AMD | v0.2.32 | - |
 | `STRATA_RDNA23_CPU_MOE` | 开 / 关 | NVIDIA 与 AMD | v0.2.29 | [AMD_HIP.md](AMD_HIP.md) |
 | `STRATA_RDNA23_HC` | 开 / 关 | NVIDIA 与 AMD | v0.2.29 | [AMD_HIP.md](AMD_HIP.md) |
 | `STRATA_RDNA23_KEEP_PCIE` | 开 / 关 | NVIDIA 与 AMD | v0.2.29 | [AMD_HIP.md](AMD_HIP.md) |
@@ -1010,7 +1022,7 @@
 | `--graph (AMD fast path)` | AMD（HIP、Windows 与 Linux）引擎除 --ctx 与 --chunk 外只得到 --graph：为 NVIDIA 调优的 --tc / --tc-moe / --mla-kernel 不重复，引擎自己对 AMD 的选择是测过的那个 | engine-flag | 默认 |
 | `--mtp FILE --spec mtp (Mac)` | Metal 引擎自它的命令行对齐以来（L32-METAL f9fbc1d186）像 CUDA 与 HIP 的一样接受 MTP sidecar：--mtp FILE --spec mtp --spec-adaptive，只在它的 --info FILE --kv 说 mtp=1 时；Mac 把整个模型留在内存里：没有层级、没有图片 | engine-flag | 默认 |
 
-## Qwen4-35B-A3B 选项（21）
+## Qwen4-35B-A3B 选项（22）
 
 这些是 `strata launch` 与设置的命令行选项和变量，不是引擎变量。这里的东西除非你要求都不开，
 构建与 PLE 表（为你的电脑挑选）、图片与 MTP sidecar（默认开；`--mtp off` 与 `--vision off` 把它们排除）除外。
@@ -1039,3 +1051,4 @@
 | `--loop on/off (setup)` | 在 qwen4_family.LOOP_READY 说可以的地方计数（Unsloth UD-Q4_K_XL 构建：NVIDIA 与 Mac；AMD 即将到来）。设置的 Qwen4-35B-A3B Loop 选择：on 取 Qwen4-35B-A3B-Loop.safetensors（147 MB）并写运行配置键 `qwen4_loop` 与引擎的 loop flag（--loop-adapter、--loop-passes、--loop-coda）；off（默认）不取也不写任何东西 | setup-flag | 选择性开启 |
 | `--ple q4/q8 (setup)` | 设置的 Qwen4-35B-A3B PLE 表选择（与 launcher 的 --ple 同一设置） | setup-flag | 默认 |
 | `STRATA_QWEN4_ON_MAIN` | 单一引擎（所有者决定，2026-12-14，0.2.32 发布）：在 NVIDIA（CUDA）、Intel Arc（SYCL）与 Mac（Metal）上，每个 Qwen4-35B-A3B .strata 层级（Compact / Balanced / Ultra）都跑在主 `strata` 引擎上、总是如此（稠密的一半转换一次、路由专家就地运行、装不进卡的留在宿主 RAM）；这些后端的包不再带 strata-q4-lite，所以这个变量在那里什么都不改（0 够不着一个不在包里的程序）。只有 AMD（HIP）保留 strata-q4-lite，直到所有者把 AMD 交出去：在那里 1 把一个层级放上主引擎、0（或不设，默认）保留 strata-q4-lite。仍指名 strata-q4-lite 的已保存运行配置照旧运行，直到到主引擎的一次性转移（首次 Load、`strata models move-to-main` 或 `strata update`）改写它。主机的开关设置它（qwen4.mjs QWEN4_ON_MAIN_SWITCH）；没有引擎代码读这个变量 | env | 默认 |
+| `STRATA_QWEN4_STRP_PROFILE` | 校准专家 profile（0.2.33）的关闭开关：CUDA GGUF 安装上 setup / `strata update` / Load 发布 terminal/data/qwen4_strp_ranks.bin 为 expert-profile-40x256.bin，并把未修改的 uniform profile（sha 2d2b771d...）迁移到它（golden top-1 / KL 持平或略好，会溢出的 12 GB 卡上解码 +4..+30%；回答在噪声级别变化）。这些命令运行的环境里设 STRATA_QWEN4_STRP_PROFILE=0（off / false / no 也算）：不发布也不迁移 profile（不存在时写 uniform profile），已发布的 profile 两个方向都从不触碰。SYCL / HIP / Metal 不受影响。仅 Python 侧：没有引擎代码读它。 | env | 回滚 |

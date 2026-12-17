@@ -1,6 +1,6 @@
 # 故障排查
 
-> 译自 [docs/TROUBLESHOOTING.md](../docs/TROUBLESHOOTING.md)｜基线 commit `5b5df5c`（2026-12-16 随上游 main 重译）｜2026-12-12 译｜[索引与约定](INDEX.md)
+> 译自 [docs/TROUBLESHOOTING.md](../docs/TROUBLESHOOTING.md)｜基线 commit `4f07a6b`（2026-12-17 随上游 main 重译）｜2026-12-12 译｜[索引与约定](INDEX.md)
 
 这一页给安装或启动失败、或回答出毛病的人。在下面找你的症状。每条给一个修法。
 从你安装时走的路线开始：[桌面应用或 Terminal](INSTALL.md)，或[源码检出](SOURCE_INSTALL.md)。
@@ -20,7 +20,7 @@ strata launch --status
 **找不到 `START-HERE.bat` 或 `SETUP.bat`。**
 打开已安装的 Strata 应用，或运行 `strata launch`。那些包装脚本在源码仓库里、不是应用的
 启动路径。全新桌面安装请下载适配你系统的单一安装器
-（`Strata-0.2.32-windows-x64-setup.exe`、`Strata-0.2.32-linux-x86_64.AppImage` 或 `Strata-0.2.32-macos-arm64.dmg`），
+（`Strata-0.2.33-windows-x64-setup.exe`、`Strata-0.2.33-linux-x86_64.AppImage` 或 `Strata-0.2.33-macos-arm64.dmg`），
 不是 `strata-engine-…` 压缩包。
 
 **找不到 `strata`。**

@@ -1,8 +1,8 @@
 # 安装 Strata
 
-> 译自 [docs/INSTALL.md](../docs/INSTALL.md)｜基线 commit `5b5df5c`（2026-12-16 随上游 main 重译）｜2026-12-12 译｜[索引与约定](INDEX.md)
+> 译自 [docs/INSTALL.md](../docs/INSTALL.md)｜基线 commit `4f07a6b`（2026-12-17 随上游 main 重译）｜2026-12-12 译｜[索引与约定](INDEX.md)
 
-这一页给所有安装或更新 Strata（0.2.32 版）的人。要图形界面就用**桌面应用**，要 `strata launch`
+这一页给所有安装或更新 Strata（0.2.33 版）的人。要图形界面就用**桌面应用**，要 `strata launch`
 与编程工具就用 **Terminal**。两者都用发布的引擎包。普通安装不需要源码检出或启动用的 `.bat` 文件。
 
 ## 快速开始
@@ -38,10 +38,10 @@
 
 1. 打开[最新发布](https://github.com/Niko1221/Strata/releases/latest)。
 2. 下载适配你系统的单一安装器。每个系统一个，不是每块显卡一个：
-   - **Windows：**运行 `Strata-0.2.32-windows-x64-setup.exe`。它为你的用户安装，不需要管理员权限。
-   - **Linux：**把 `Strata-0.2.32-linux-x86_64.AppImage` 设为可执行，然后打开它。若 FUSE 不可用，
+   - **Windows：**运行 `Strata-0.2.33-windows-x64-setup.exe`。它为你的用户安装，不需要管理员权限。
+   - **Linux：**把 `Strata-0.2.33-linux-x86_64.AppImage` 设为可执行，然后打开它。若 FUSE 不可用，
      用 `--appimage-extract-and-run` 运行下载的文件。[Linux 帮助](TROUBLESHOOTING.md)。
-   - **Mac：**打开 `Strata-0.2.32-macos-arm64.dmg`，把 Strata 拖进"应用程序"，然后打开它。[Mac 帮助](MAC.md)。
+   - **Mac：**打开 `Strata-0.2.33-macos-arm64.dmg`，把 Strata 拖进"应用程序"，然后打开它。[Mac 帮助](MAC.md)。
 3. Windows 与 Linux 的安装器里面没有引擎。首次启动时应用显示适配你
    显卡的引擎及其大小和一个**下载**按钮，带进度与续传。如果你已经下载了
    引擎文件，选**我已有这个文件**，它就能离线安装。Mac 文件里面带着它那个小的

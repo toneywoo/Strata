@@ -1,6 +1,6 @@
 # Strix Halo（Ryzen AI Max，gfx1151）
 
-> 译自 [docs/STRIX_HALO.md](../docs/STRIX_HALO.md)｜基线 commit `5b5df5c`（2026-12-16 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
+> 译自 [docs/STRIX_HALO.md](../docs/STRIX_HALO.md)｜基线 commit `4f07a6b`（2026-12-17 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
 
 这一页给带 Ryzen AI Max "Strix Halo" 电脑的人（Radeon 8060S / 8050S，RDNA 3.5，`gfx1151`，
 CPU 与 GPU 共享一个 LPDDR5X 池子）。Strata 在那上面经由与 [AMD_HIP.md](AMD_HIP.md) 中 Radeon 卡
@@ -18,8 +18,8 @@ CPU 与 GPU 共享一个 LPDDR5X 池子）。Strata 在那上面经由与 [AMD_H
 
 | 系统 | 安装什么 | 引擎变体 |
 | --- | --- | --- |
-| Linux | `Strata-0.2.32-linux-x86_64.AppImage`（首次启动时下载引擎），或 `strata launch` | `linux-x86_64-hip-halo` |
-| Windows | `Strata-0.2.32-windows-x64-setup.exe`（首次启动时下载引擎），或 `strata launch` | `windows-x86_64-hip-rdna3` |
+| Linux | `Strata-0.2.33-linux-x86_64.AppImage`（首次启动时下载引擎），或 `strata launch` | `linux-x86_64-hip-halo` |
+| Windows | `Strata-0.2.33-windows-x64-setup.exe`（首次启动时下载引擎），或 `strata launch` | `windows-x86_64-hip-rdna3` |
 
 打包的引擎带有 gfx1151 匹配的 hipBLASLt 调优表并自行选中它。设置能识别 `gfx1151` 与
 PCI ID `1002:1586`；其他集成 Radeon 芯片有各自独立的支持限制。统一内存只计一次。设置不会
