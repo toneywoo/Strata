@@ -1,6 +1,6 @@
 # AMD Radeon：HIP 后端
 
-> 译自 [docs/AMD_HIP.md](../docs/AMD_HIP.md)｜基线 commit `4f07a6b`（2026-12-17 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
+> 译自 [docs/AMD_HIP.md](../docs/AMD_HIP.md)｜基线 commit `eb6613f`（2026-12-18 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
 
 Strata 通过 HIP 后端在 AMD Radeon 卡上运行，是与 NVIDIA 上相同的引擎为 AMD 编译。本页面向拥有 RX 6000、7000 或
 9000 卡或一块 Radeon AI PRO R9700 的人，以及任何从源码构建引擎的人。Ryzen AI Max "Strix Halo" APU 有自己的
@@ -47,7 +47,7 @@ Strix Point（890M / 880M，gfx1150）与 Krackan（860M / 840M，gfx1152）被�
 ## 现成的包
 
 Terminal 一行安装与 `strata update` 挑选 GPU 代码覆盖这张卡的包。应用安装器
-（`Strata-0.2.33-windows-x64-setup.exe`、`Strata-0.2.33-linux-x86_64.AppImage`）里面没有引擎：应用首次启动时
+（`Strata-0.2.34-windows-x64-setup.exe`、`Strata-0.2.34-linux-x86_64.AppImage`）里面没有引擎：应用首次启动时
 为这张卡下载匹配的包。你也可以在设置里按 **Update engine**（或运行 `strata update`）。
 
 | 包（variant） | OS | 里面的 GPU 代码 | ROCm |
@@ -126,7 +126,7 @@ Monitor 从 Linux sysfs 显示卡的负载、显存、温度与功率。
 ## Windows
 
 安装[应用](INSTALL.md)（来自 [release 页面](https://github.com/Niko1221/Strata/releases/latest)的
-`Strata-0.2.33-windows-x64-setup.exe`；它为卡下载引擎），或安装 [Terminal](INSTALL.md#terminal) 并运行
+`Strata-0.2.34-windows-x64-setup.exe`；它为卡下载引擎），或安装 [Terminal](INSTALL.md#terminal) 并运行
 `strata launch`。你需要 Windows 10 或 11（64 位）、一张受支持的卡与当前的 AMD 驱动。无需 ROCm 或 HIP SDK、
 无需编译器、无需管理员权限。`START-HERE.bat --backend hip` 是给开发者的源码检出选项，不是启动发布应用的
 方式。

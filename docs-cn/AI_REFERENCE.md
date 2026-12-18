@@ -1,9 +1,9 @@
 # 面向 AI 工具与自动读者的 Strata 参考
 
-> 译自 [docs/AI_REFERENCE.md](../docs/AI_REFERENCE.md)｜基线 commit `4f07a6b`（2026-12-17 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
+> 译自 [docs/AI_REFERENCE.md](../docs/AI_REFERENCE.md)｜基线 commit `eb6613f`（2026-12-18 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
 
-上次审查：2026 年 11 月 7 日，对照 0.2.33 发布树（应用与 Terminal 0.2.33；Control 0.1.83、
-引擎 0.1.83）。应用、Control 与引擎版本不同；以发布说明和已安装组件信息为准。本页承载简短的
+上次审查：2026 年 11 月 7 日，对照 0.2.34 发布树（应用与 Terminal 0.2.34；Control 0.1.84、
+引擎 0.1.84）。应用、Control 与引擎版本不同；以发布说明和已安装组件信息为准。本页承载简短的
 [README](../README.md) 背后的技术上下文。为用户安装 Strata 用
 [AI_SETUP.md](AI_SETUP.md)，仓库工作用 [AGENTS.md](../AGENTS.md)，文章或视频用
 [MEDIA_KIT.md](MEDIA_KIT.md)。
@@ -13,8 +13,8 @@
 - Strata 在本地运行受支持的语言模型，带一个桌面应用、一个终端应用和一个推理引擎。
 - 引擎使用 GPU、系统 RAM，以及对适用的模型与内存模式还有 SSD 存储。
   见[它如何工作](HOW_IT_WORKS.md)与[引擎细节](../docs/DETAILS.md)。
-- 每个系统一个应用安装器（`Strata-0.2.33-windows-x64-setup.exe`、
-  `Strata-0.2.33-linux-x86_64.AppImage`、`Strata-0.2.33-macos-arm64.dmg`）。Windows 与 Linux
+- 每个系统一个应用安装器（`Strata-0.2.34-windows-x64-setup.exe`、
+  `Strata-0.2.34-linux-x86_64.AppImage`、`Strata-0.2.34-macos-arm64.dmg`）。Windows 与 Linux
   安装器不携带引擎：应用在首次启动时为显卡下载引擎，或安装用户已有的文件。Mac dmg 把它里面的
   Metal 引擎带走。Terminal 的 `strata launch` 下载合适的引擎与模型。
   见[安装](INSTALL.md)与[Terminal launch](TERMINAL_LAUNCH.md)。

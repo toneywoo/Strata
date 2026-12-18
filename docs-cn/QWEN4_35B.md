@@ -1,26 +1,26 @@
 # 3x Tesla V100 上的 Qwen4-35B-A3B（q4_lite）
 
-> 译自 [docs/QWEN4_35B.md](../docs/QWEN4_35B.md)｜基线 commit `5b5df5c`（2026-12-16 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
+> 译自 [docs/QWEN4_35B.md](../docs/QWEN4_35B.md)｜基线 commit `eb6613f`（2026-12-18 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
 
 Qwen4-35B-A3B 是 `qwen4exp` 架构上 `q4_lite` 形状的第一个公开模型。引擎有这个形状
 （`-DSTRATA_GEOMETRY=q4_lite`）；已发布的 GGUF 需要先做三个转换。本页是在 3x
 V100-PCIE-16GB（GPU 1-3、合计 48 GiB）、CUDA 12.6、引擎 0.1.73 上运行过的配方。
 
-## 0. 单一引擎（0.2.32 发布）
+## 0. 单一引擎（0.2.32 发布；AMD 0.2.34 发布）
 
-所有者决定（2026-12-14）：在 NVIDIA（CUDA）、Intel Arc（SYCL）与 Mac（Metal）上，每个 Qwen4-35B-A3B 情形都跑在主 `strata` 引擎上，这些包里不再有 `strata-q4-lite`。
+所有者决定：2026-12-14（NVIDIA、Intel Arc、Mac）与 2026-12-16（AMD）——每个 Qwen4-35B-A3B 情形都跑在主 `strata` 引擎上，任何包里都没有 `strata-q4-lite`。
 
 | 后端 | Compact / Balanced / Ultra（`.strata`） | UD 与 GSQ-RCO GGUF 构建 |
 |---|---|---|
 | NVIDIA（CUDA） | 主 `strata`，总是如此：稠密的一半在安装时转换一次，路由专家就地从 `.strata` 文件运行（装不进卡的那些留在宿主 RAM、由 CPU 池运行）。没有关于卡、RAM、文件（v2 或 v3）、图片或同时多请求的规则。 | `strata` |
+| AMD（HIP） | 主 `strata`，总是如此（0.2.34）：每种卡类、单请求或多请求（主路由的 `--batch N`；默认仍是一个请求，与 strata-q4-lite 时一样）。AMD 主路由上的 Loop 带它自己的门。0.2.33 只转移了带门的卡类（gfx12、gfx11 + gfx1151、gfx103），其余卡、多请求与 `STRATA_QWEN4_ON_MAIN=0` 仍保留 strata-q4-lite。 | `strata` |
 | Intel Arc（SYCL） | 主 `strata`，总是如此，图片由包里的 CPU `strata-vision` 读（能力词 `strata_vision`；旧的 0.1.79 / 0.1.80 包没有读取器：图片关着，直到引擎更新），没有 Loop。层级列在 UD 构建之后，UD 构建仍是推荐。 | `strata` |
 | Mac（Metal） | `strata` 通过转换后的 GGUF（不变） | `strata` |
-| AMD（HIP） | `strata-q4-lite`，不变，直到所有者把 AMD 交出去（`STRATA_QWEN4_ON_MAIN=1` 仍能把一个层级放上主引擎） | `strata` |
 
-- 代码里的开关是 `qwen4_family.Q4LITE_BACKENDS = ("hip",)`；打包里是 `package_engine.Q4LITE_PACKAGE_BACKENDS = ("hip",)`（另一个后端的、含有 `strata-q4-lite` 的 q4_lite 包会被拒绝）。
-- 仍指名 `strata-q4-lite` 的已保存运行配置照旧运行，直到它自己转到主引擎（应用里首次 Load、`strata models move-to-main` 或 `strata update`）；转移不下载任何东西。已安装引擎旧于主路线（没有 `strata_on_main` 词）会把转移挡住，Models 页说"需要更新的引擎"。
-- NVIDIA 上默认的同时请求数就是按 fit 定出的那个（`qwen4_family.parallel_for`：q4-lite 规则对该卡与上下文的数字、至多 8、批处理窗口）；用户可以要更多（`--batch N`，见下文"主路由上同时处理多个请求"）。规则的输入与 q4-lite 的一样、照用：对主路线取保守一侧。
-- `STRATA_QWEN4_ON_MAIN=0` 在 NVIDIA、Intel 与 Mac 上什么都不改：没有 `strata-q4-lite` 可以把层级交给它。
+- 代码里的开关是 `qwen4_family.Q4LITE_BACKENDS = ()`；打包里是 `package_engine.Q4LITE_PACKAGE_BACKENDS = ()`（含有 `strata-q4-lite` 的 q4_lite 包会被拒绝），且没有构建脚本构建它。hip 的 q4_lite 包需要 `MIN_RUNTIME`（0.1.84）：旧 Control 保留它的旧包。
+- 仍指名 `strata-q4-lite` 的已保存运行配置会自动转到主引擎（应用里首次 Load、`strata models move-to-main`、`strata update`，或服务端启动本身：serve/qwen4_kind.move_before_start）；转移不下载任何东西，且启动绝不会运行 strata-q4-lite（转不了的转移用一行字结束启动）。已安装引擎旧于主路线（没有 `strata_on_main` 词）会把转移挡住，Models 页说"需要更新的引擎"。
+- NVIDIA 上默认的同时请求数就是按 fit 定出的那个（`qwen4_family.parallel_for`：q4-lite 规则对该卡与上下文的数字、至多 8、批处理窗口）；AMD 上是一个（`MAIN_PARALLEL_DEFAULT_ONE`）。用户可以要更多（`--batch N`，见下文"主路由上同时处理多个请求"）。规则的输入与 q4-lite 的一样、照用：对主路线取保守一侧。
+- `STRATA_QWEN4_ON_MAIN` 已退役（0.2.34）：没有代码读它。
 
 ## 1. 构建
 
