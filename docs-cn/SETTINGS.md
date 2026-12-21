@@ -1,6 +1,6 @@
 # 引擎设置
 
-> 译自 [docs/SETTINGS.md](../docs/SETTINGS.md)｜基线 commit `eb6613f`（2026-12-18 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
+> 译自 [docs/SETTINGS.md](../docs/SETTINGS.md)｜基线 commit `69332f6`（2026-12-21 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
 
 <!-- Generated from terminal/data/settings-register.json by tools/settings_register.py --docs. Do not edit by hand; change the register. -->
 
@@ -11,7 +11,7 @@
 数字或词语像任何环境变量一样设置，例如 `STRATA_KVA=1`。在 Terminal 里，`strata launch --set NAME=value`
 把它放进模型的运行配置。
 
-## 可以打开的开关（725）
+## 可以打开的开关（726）
 
 不设就是关。最后一列说明每一个在哪里有描述。
 
@@ -432,6 +432,7 @@
 | `STRATA_MTP_ROOM_MIN` | 数字 | NVIDIA 与 AMD | [DETAILS.md](../docs/DETAILS.md) |
 | `STRATA_MTP_STOCH_TAU` | 文本 | NVIDIA 与 AMD | - |
 | `STRATA_NATIVE_DENSE_ARENA` | 文本 | NVIDIA 与 AMD | - |
+| `STRATA_NC_CUDA_GRAPH` | 数字 | NVIDIA 与 AMD | - |
 | `STRATA_NIB_GU_PROTO` | 数字 | NVIDIA 与 AMD | [OLDER_GPUS.md](OLDER_GPUS.md) |
 | `STRATA_NO_ARENA_THP` | 开 / 关 | NVIDIA 与 AMD、Intel Arc | [QWEN4_35B.md](QWEN4_35B.md), [TROUBLESHOOTING.md](TROUBLESHOOTING.md), [README.md](../docs/bench-results/2026-10-12-community-gfx1103/README.md) |
 | `STRATA_NO_AVXVNNI` | 数字 | CPU | [DETAILS.md](../docs/DETAILS.md) |
@@ -872,9 +873,9 @@
 | `STRATA_INK_VRAM_GUARD` | 开 / 关 | NVIDIA 与 AMD | v0.2.25 | [INKLING_KV.md](INKLING_KV.md) |
 | `STRATA_IQ_MT_MIN` | 开 / 关 | NVIDIA 与 AMD、CPU | v0.2.16 | [BATCHING.md](../docs/BATCHING.md), [DETAILS.md](../docs/DETAILS.md), [OLDER_GPUS.md](OLDER_GPUS.md) |
 | `STRATA_KEEP_MAPPING` | 开 / 关 | NVIDIA 与 AMD | v0.2.16 | - |
-| `STRATA_KQP_B70` | 开 / 关 | Intel Arc | - | - |
-| `STRATA_KQP_CUDA` | 文本 | NVIDIA 与 AMD | - | - |
-| `STRATA_KQP_PARALLEL` | 文本 | NVIDIA 与 AMD | - | - |
+| `STRATA_KQP_B70` | 开 / 关 | Intel Arc | v0.2.34 | - |
+| `STRATA_KQP_CUDA` | 文本 | NVIDIA 与 AMD | v0.2.34 | - |
+| `STRATA_KQP_PARALLEL` | 文本 | NVIDIA 与 AMD | v0.2.34 | - |
 | `STRATA_KV_HOST_DMA` | 开 / 关 | NVIDIA 与 AMD、Intel Arc | v0.2.16 | [TROUBLESHOOTING.md](TROUBLESHOOTING.md) |
 | `STRATA_L32_BIGSLOTS` | 开 / 关 | NVIDIA 与 AMD | v0.2.25 | - |
 | `STRATA_L32_BUFFERED` | 开 / 关 | NVIDIA 与 AMD | v0.2.25 | - |

@@ -1,6 +1,6 @@
 # 故障排查
 
-> 译自 [docs/TROUBLESHOOTING.md](../docs/TROUBLESHOOTING.md)｜基线 commit `eb6613f`（2026-12-18 随上游 main 重译）｜2026-12-12 译｜[索引与约定](INDEX.md)
+> 译自 [docs/TROUBLESHOOTING.md](../docs/TROUBLESHOOTING.md)｜基线 commit `69332f6`（2026-12-21 随上游 main 重译）｜2026-12-12 译｜[索引与约定](INDEX.md)
 
 这一页给安装或启动失败、或回答出毛病的人。在下面找你的症状。每条给一个修法。
 从你安装时走的路线开始：[桌面应用或 Terminal](INSTALL.md)，或[源码检出](SOURCE_INSTALL.md)。
@@ -20,7 +20,7 @@ strata launch --status
 **找不到 `START-HERE.bat` 或 `SETUP.bat`。**
 打开已安装的 Strata 应用，或运行 `strata launch`。那些包装脚本在源码仓库里、不是应用的
 启动路径。全新桌面安装请下载适配你系统的单一安装器
-（`Strata-0.2.34-windows-x64-setup.exe`、`Strata-0.2.34-linux-x86_64.AppImage` 或 `Strata-0.2.34-macos-arm64.dmg`），
+（`Strata-0.2.36-windows-x64-setup.exe`、`Strata-0.2.36-linux-x86_64.AppImage` 或 `Strata-0.2.36-macos-arm64.dmg`），
 不是 `strata-engine-…` 压缩包。
 
 **找不到 `strata`。**
@@ -195,6 +195,12 @@ Control 设置；不重置 Windows 就开不回来），或若只挡了图像编
 `strata launch --vision off`（源码检出：`START-HERE.bat --setup --vision no`），
 文本请求照跑。别把关闭系统级保护当常规修法，缺陷报告里带上被挡的文件与确切消息。
 更新源签名与 Windows 代码签名是两种不同的检查。
+
+**应用内更新说 "Windows would not start the installer ... (Windows error 4551)"，或又打开了旧版本（#10194）。**
+应用停掉它的助手进程，把安装器存进你的临时文件夹、启动它、然后自己关闭。如果 Windows 拒绝启动它，Strata 会以旧版本重新启动，更新卡片给出 Windows 的原因和编号。4551、4552 与 1260 意味着应用控制策略（Smart App Control、App Control for Business 或 AppLocker）拒绝了安装器：它还没做代码签名（#8681），与上一条的原因相同。旧版本继续能用、什么都不变。从[发布页](https://github.com/Niko1221/Strata/releases/latest)下载 `Strata-<version>-windows-x64-setup.exe`，把它的 SHA-256 与页面上的核对，然后运行。如果 Windows 连这个也挡，办法就是上面那些。193 意味着下载的安装器不是完整程序：再按一次 Update。225、5 与 32 通常是安全软件扣着或删掉了这个文件：等一分钟再按 Update。消息里没有编号时（安装器启动过然后失败了），打开 Settings、Save logs，读以 `[shell] app update:` 开头的那行和安装器自己的窗口。
+
+**"The installed engine is damaged"（有文件缺失或被改动），或引擎下载坏掉后模型不再加载（#10186）。**
+启动时把引擎的每个文件对照它签名清单里的哈希检查，不一致的副本被拒绝。打开 Settings、About，按 Update engine（Terminal：`strata update --check` 点名坏掉的副本与第一个不一致的文件，`strata update` 替换它）。Strata 从签名源重新下载引擎，检查压缩包、清单、签名与每个文件，把干净的副本放到坏副本的位置上并移除坏的。模型与设置不被碰。你不用再手动删引擎文件夹了。
 
 **UPDATE.bat / update.sh 说 "git pull did not succeed" 或 "has no commit in common"（#1276）。**
 这是源码检出的事。仓库历史在 2026-10-06 清理过，那之前做的克隆不能用 `git pull`
