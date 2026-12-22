@@ -1,6 +1,6 @@
 # 在多块 GPU 上运行 Strata（层拆分）
 
-> 译自 [docs/MULTI_GPU.md](../docs/MULTI_GPU.md)｜基线 commit `7db5058`｜2026-12-13 译｜[索引与约定](INDEX.md)
+> 译自 [docs/MULTI_GPU.md](../docs/MULTI_GPU.md)｜基线 commit `dcdffb0`（2026-12-22 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
 
 这一页给一台电脑里有两张或更多同品牌显卡的人。层拆分把一个模型放到
 多张卡上。这里讲的是 NVIDIA；AMD 的限制与测量在 [AMD_HIP.md](AMD_HIP.md)。
@@ -240,6 +240,8 @@ models**。卡列表随后会说明已加载的模型用哪张卡（"In use by .
 
 ## 限制
 
+- 层拆分的卡数没有固定上限：运行时报告的每张卡都可以是一个 stage。`auto` 只为两张、三张或四张卡
+  搜索每种放置；更多时按每张卡的速度成比例放置层。stage 遥测最多报告 16 个 stage。
 - 每张卡都需要计算能力 7.5（RTX 20 或更新），除非你为旧卡选择性开启 CUDA 12 引擎。
 - 跨卡工作：图片（`--vision`）、控制向量、KV 流式读取（`--kv-resident`）与提示词中途检查点
   （`--prompt-cache-every`）。每张卡保留它自己那份。

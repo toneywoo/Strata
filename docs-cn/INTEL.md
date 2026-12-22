@@ -1,6 +1,6 @@
 # Intel Arc 上的 Strata：SYCL 引擎
 
-> 译自 [docs/INTEL.md](../docs/INTEL.md)｜基线 commit `5b5df5c`（2026-12-16 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
+> 译自 [docs/INTEL.md](../docs/INTEL.md)｜基线 commit `dcdffb0`（2026-12-22 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
 
 本页面向从源码构建 Intel Arc 引擎或在容器里运行它的人，以及维护这个移植的人。已发布的
 Linux 引擎包从 [INTEL_ARC.md](INTEL_ARC.md) 开始。
@@ -12,6 +12,62 @@ Strata 的引擎是 CUDA。在 Intel Arc 上它作为移植到 SYCL 的 Strata �
 `terminal/serve/server.py`。llama.cpp 的 SYCL 后端运行同一 GGUF 的速度约为它的三分之一。
 
 图片默认开启（[下文](#arc-上的图片)）。
+
+在主 SYCL 引擎上，对 Compact、Balanced 与 Ultra，`STRATA_SYCL_QWEN4_GDN_C16=1` 在 Battlemage AOT 构建上启用融合 GDN
+prefill。mixer 用 BF16 矩阵乘积、可能改变浮点结果。显式的包选项见
+[Qwen4 DFlash2 配置](QWEN4_35B.md#13-经服务器的-dflash2选择性开启的-nvidia-草稿配置选定的包与-qwen4-的-tap)。
+设 `STRATA_PROMPT_ATTN_ESIMD=2` 可在同样的原生层级上试打包 INT8 提示词注意力。
+它在更长上下文里直接读选中的 KV 行。这个选项可能改变输出。
+带着打包 INT8 注意力时，`STRATA_SELECT_GEMM=2` 在长提示词上试打包 FP16 indexer 打分器与流式 Top-K。
+设 `STRATA_SYCL_QWEN4_DENSE_PROMPT=3` 可在原生 Q4S 上试配对的 GDN alpha/beta 与 HC down/inject 投影。
+设 `STRATA_SYCL_QWEN4_DENSE_PROMPT=4` 还可为符合条件的 HC
+混合读归一化的 BF16 图像，并在放得下剩余的 KV 增长与显存预留旁时保留展开的 FP16 投影。
+B70 上的 Compact v3 为 250 个投影用 2,680 MiB。缓存建于第一个符合条件的提示词上。
+放不下时，引擎继续逐层展开权重。
+
+设 `STRATA_SYCL_QWEN4_DEVICE_EXPERTS=1` 可在 BMG 上跑至少 1,536 行的原生 Q4S 提示词块。
+GPU 分组路由、为 XMX 用一个缩放的 FP16 激活分量、把每个 down 结果舍入到 FP16 后再按秩序以 FP32
+合并专家。这需要仅 BMG 的 AOT 构建、一个请求槽、全部专家常驻与自动选定的单独提示词工作区。显式 Q4S
+算术或 XMX 覆盖、CPU 或 peer 专家暂存与更小的块保留它们现有的路径。
+配对投影、打包打分器、归一化 BF16 输入与单遍专家数学可能改变输出。
+
+在仅 BMG 的 AOT 构建上，原生 Q4S 以 64 行面板批处理 DFlash 2 提示词 tap。
+
+在仅 BMG 的 AOT 构建上，原生 Q4S 在单请求 decode 与验证期间用分组 XMX 提示词 tile、并把缓存的 Q8_0 投影配对。
+`STRATA_LFUSE_PAIR=0` 关掉配对启动。原生 loader 把半精度投影转换为 Q8_0 时，跳过冗余的设备副本。
+提示词路径用现有的 GEMM scratch 以 16 行 tile 展开缓存的 Q8_0 投影。
+对原生 Qwen4，所有 cell 都被选中时可以跳过 indexer 打分。至多 8,704 个 indexer 块时，
+原生 radix selector 保留原始 cell 顺序。原生 indexer 还为验证特化
+打分（4,097–8,704 块容量）、并为 128–256 行、513–2,047 个活动块的提示词批特化。至少 128 行、
+8,193 到 32,768 个 cell 的提示词批可以流式传现有分数并把块向 cutoff 周围紧凑化。
+打包 INT8 提示词注意力收集相邻的 scale 与 value 组、并把八个 query
+头一起归一化。全部专家常驻的单槽验证可以为 INT8 注意力用向量加载。`STRATA_TOPK_OLD=1` 恢复原始默认
+打分与 Top-K 内核。`STRATA_SYCL_QSA_CHUNK_DOWN=0` 保留原始注意力读取器。
+对原生 BF16 HC 投影配标准 oneMKL 设置，至少 256 行的提示词块可以
+一起计算 up 投影与残差混合。用 `STRATA_HC_UPMIX=0` 分开操作。
+对带自动提示词缓冲的全常驻单槽会话，至少 256 行的块可以把路由与共享输出
+合进与 HC 残差更新和归一化相同的内核。
+全常驻单请求校验器也融合原生 HC 读取与 Q8_1 输入准备。
+显式设置（包括零）为这些内核选择保留原始校验器 HC 读取。
+
+- 派发与归一化用 `STRATA_NO_MULTI_GR`、`STRATA_GR_FUSED`、`STRATA_GR_V3`、
+  `STRATA_GR_MORE_GROUPS`、`STRATA_GR_LARGE_GRF`、`STRATA_GR_NORM_SPLIT`、`STRATA_GR_CACHED_NORM`、
+  `STRATA_SYCL_GR_CACHED_NORM` 与 `STRATA_SYCL_GR_NORM_BOUNDS`。
+- down、reduction 与 up 投影用 `STRATA_GR_DOWN_SLICED`、`STRATA_GR_DOWN_DIRECT`、
+  `STRATA_GR_DOWN_MAX4`、`STRATA_GR_REDUCE_ILP`、`STRATA_GR_LO_REUSE`、`STRATA_SYCL_GR_LO_ONCE`、
+  `STRATA_GR_UP_COLS` 与 `STRATA_GR_UP_ILP`。
+
+带固定内存预算与它自己的提示词缓冲时，服务器可以保留第二份 HC 图像、带
+无损打包的 BF16 指数。它对 Qwen4-35B 大约需要 491 MiB、并让显存预留
+加 512 MiB 保持空闲。打包指数范围之外的组用它们原始的 BF16 值。
+对混合图像，验证对 1–3 行用打包 up 权重、对 2–6 行用打包 down 权重。
+其他行数读对应的 BF16 投影。
+
+一块 GPU 与一个请求槽时，完整的 Q4S 专家缓存可以在 prefill 期间保持常驻。服务器检查
+所请求的块放得下、连同缓存、draft 头与显存预留。这个自动选择要求
+固定显存预算、并尊重 `STRATA_PREFILL_EQUAL=1`、`--prefill-borrow` 与 `--no-prefill-borrow`。自动常驻
+保留借用的分组与精度选择，包括 CPU 分配行的精确归约。
+对缓存策略或块大小的显式改动仍可能改变贪婪回答。
 
 ## 快速开始
 

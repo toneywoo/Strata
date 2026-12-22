@@ -1,6 +1,6 @@
 # 在 Docker 里运行 Strata
 
-> 译自 [docs/DOCKER.md](../docs/DOCKER.md)｜基线 commit `7db5058`｜2026-12-13 译｜[索引与约定](INDEX.md)
+> 译自 [docs/DOCKER.md](../docs/DOCKER.md)｜基线 commit `dcdffb0`（2026-12-22 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
 
 用带现成引擎的容器运行 Strata。安装 Docker、主机 GPU 驱动与下表里的 GPU 访问要求。NVIDIA 与 AMD
 镜像在首次启动时可以下载并准备模型；Intel Arc 需要已准备好的模型文件。保留数据卷以便复用下载与设置。
@@ -24,7 +24,7 @@
 | AMD **RX 9000** 系列与 Radeon AI PRO R9700（RDNA 4，gfx1200 / gfx1201） | `0.2.20-rocm-gfx120x` | `amdgpu` 内核驱动（Linux 6.8+） |
 | AMD **RX 7000** 系列（RDNA 3，gfx1100 / gfx1101 / gfx1102） | `0.2.20-rocm-gfx110x` | `amdgpu` 内核驱动 |
 | AMD **Ryzen AI Max**（"Strix Halo"，Radeon 8060S，gfx1151） | `0.2.20-rocm-gfx1151` | `amdgpu` 内核驱动 |
-| AMD **Ryzen AI 300 / 7040 / 8040**（Radeon 890M / 880M / 780M，gfx1150 / gfx1103） | `0.2.20-rocm-igpu`（某个发布版有发布时；否则[自行构建](#自行构建)） | `amdgpu` 内核驱动 |
+| AMD **Ryzen AI 300 / 7040 / 8040**（Radeon 890M / 880M / 860M / 840M / 780M，gfx1150 / gfx1152 / gfx1103） | `0.2.20-rocm-igpu`（某个发布版有发布时；否则[自行构建](#自行构建)） | `amdgpu` 内核驱动 |
 | Intel **Arc** A 系列与 B 系列（含 Arc Pro B70） | `0.2.20-sycl`（某个发布版没有镜像时，[自行构建](#自行构建)） | `i915` 或 `xe` 内核驱动；**已准备好的模型文件**（见 [Intel](#intel-arc)） |
 
 **Measured on:** 0.2.16 镜像（引擎 0.1.62），用 Podman 拉取。磁盘上的大小：`cuda13` 1.32 GB、`cuda12` 1.65 GB、

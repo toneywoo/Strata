@@ -1,6 +1,6 @@
 # `strata launch`：安装设置、服务与监视
 
-> 译自 [docs/TERMINAL_LAUNCH.md](../docs/TERMINAL_LAUNCH.md)｜基线 commit `eb6613f`（2026-12-18 随上游 main 重译）｜2026-12-12 译｜[索引与约定](INDEX.md)
+> 译自 [docs/TERMINAL_LAUNCH.md](../docs/TERMINAL_LAUNCH.md)｜基线 commit `dcdffb0`（2026-12-22 随上游 main 重译）｜2026-12-12 译｜[索引与约定](INDEX.md)
 
 这一页给所有使用已安装 Terminal 的人。一条命令选模型、调优、开始服务
 并打开一个监控器。它还能连接你的编程应用。各屏幕的文本预览在
@@ -104,6 +104,7 @@ strata launch --show-key
 | `--gpu LIST`、`--gpu-roles LIST` | 用哪些卡、每卡一个角色。 |
 | `--tune quick\|thorough\|skip`、`--tune-allow-small`、`--retune` | 调优。`--retune` 重新测量；这台电脑上同一组选择以前调过的模型复用存下的结果。 |
 | `--set KEY=VALUE` | 一个高级引擎设置或 `STRATA_*` 变量（可重复）。不认识的名字给警告。 |
+| `--vram-reserve-mib N` | 让引擎留出 `N` MiB 显存空闲。例如 `--vram-reserve-mib 8192` 是要 8 GiB。这与 `--set vram-reserve-mib=N` 相同。 |
 | `--pool-cores LIST` | 实验性：把 CPU worker 钉到这些逻辑处理器，例如 `2-14:2`（[DETAILS.md](../docs/DETAILS.md)）。 |
 | `--access local\|lan\|cloudflare\|tailscale`、`--port N` | 谁能够到服务器。 |
 | `--api-key KEY`、`--api-key-env NAME`、`--new-key`、`--no-api-key` | 客户端必须发送的 key。 |

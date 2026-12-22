@@ -1,6 +1,6 @@
 # Looped Qwen3.8-Flash-Next Adapter（`--loop-adapter`）
 
-> 译自 [docs/LOOPED_ADAPTER.md](../docs/LOOPED_ADAPTER.md)｜基线 commit `7db5058`｜2026-12-13 译｜[索引与约定](INDEX.md)
+> 译自 [docs/LOOPED_ADAPTER.md](../docs/LOOPED_ADAPTER.md)｜基线 commit `dcdffb0`（2026-12-22 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
 
 选择性开启的支持：直接在 Strata 的 RAM 卸载 CUDA 引擎里运行 **Looped `Qwen3.8-Flash-Next`
 （125B-A6B MoE + 51.2B PLE N-gram，`qwen4_exp`）** 适配器。
@@ -99,6 +99,21 @@ curl http://127.0.0.1:8095/v1/chat/completions -H 'Content-Type: application/jso
   `--expert-cache auto`、`--kv int8`、`DFlash2` 投机草稿（`--draft dflash2 --spec 4`）以及
   多 GPU `--layer-split`（手工切口与 `auto`，切口在核心内或核心外；已在 2 块 GPU 上实测）
   无缝协作。
+
+## GDN value head 顺序
+
+adapter 是在 Hugging Face checkpoint 上训练的，那里 GDN 层的 48 个 value head 按 key head 分组
+（value head `v` 读 key head `v / 3`）。llama.cpp 的转换器（`conversion/qwen.py` 里的
+`_reorder_v_heads`）把它们按 tiled 布局存进 GGUF：槽 `t = r * 16 + k` 持有 HF head `k * 3 + r`，
+Strata 的 GDN 核把 value head `t` 与 key head `t % 16` 配对（[GDN_CONTRACT.md](../docs/GDN_CONTRACT.md)）。
+所以 loader 上传 GDN LoRA 时做同样的置换：`qkv` 的 V 块、`z`、`a` 与 `b` 的行，以及 `out` 的输入列。
+QSA、router 与共享专家的 LoRA 已经是 GGUF 顺序。load 行报告 `vheads=tiled`；
+`STRATA_LOOP_VHEAD_ORDER=asis` 保留 checkpoint 的顺序，仅供 A/B 检查。
+
+在此之前，LoRA 未经置换就上传，所以每个循环 GDN 层里 48 个 value head 中有 46 个拿到的是
+别的 head 的 adapter 权重。`tools/loop_vhead_check.py --cache DIR`（numpy；经 HTTP range 取约 200 MB）
+在两个已发布 adapter 上都对 layer 16 展示了这一点：一个 GDN 层跑 12 个随机 token，对照带着
+如训练时 LoRA 的 HF 数学，有置换时相对误差 3e-15、没有时 3.3e-2。LoRA 对该层输出的全部影响是 3.2e-2。
 
 ## 示例（单 GPU + RAM 专家 arena + DFlash2）
 

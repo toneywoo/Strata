@@ -1,6 +1,6 @@
 # 在 Mac 上运行 Strata（Apple Silicon，Metal）
 
-> 译自 [docs/MAC.md](../docs/MAC.md)｜基线 commit `7db5058`｜2026-12-13 译｜[索引与约定](INDEX.md)
+> 译自 [docs/MAC.md](../docs/MAC.md)｜基线 commit `dcdffb0`（2026-12-22 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
 
 这一页给带 Apple Silicon Mac（M1 或更新）的人。Strata 在那上面用它自己的 Metal 引擎运行：
 NVIDIA 内核被 Metal 内核替换（`metal/`），宿主代码与服务器则是电脑上的那套。Intel Mac 跑不了它。
@@ -183,6 +183,16 @@ checkpoint 把它们分组）。`engine/metal/tests/loop_parity.cpp` 对照双�
 链或提示词 GEMM，长提示词慢），`--batch` 被拒绝，对话缓存关闭。DFlash2 起草与它兼容
 （被抽头的核心层在其最后一遍上抽头）：贪婪输出带与不带起草器相同。
 
+**Looped-Qwen4-35B-A3B**（sliderforthewin，`ckpt_best_alesha_v3.safetensors` + `.json`，格式 `alesha-v3`，在 `q4_lite` 构建上）：
+嵌套的 `loop_config` 会被读取（core 12..28、`delta_rms_match`），四个 QSA mixer 加载、其余核心步把 R 直通，
+低秩增量的带 tanh 门的每流 RMS 匹配在 `loop_rm_comb` 里跑。两个发布都能加载：v2.2（46 个张量、`lora_rank 0`）
+与 v1.0 step-40 文件（它的 342 个全零 LoRA 对被跳过、不做功）。`--loop-pullback b2plus`（或 `c0,c1,c2,c3`、
+仅 `--loop-passes 2`）在 decode 窗口里、于 coda 入口对每个 hc 流应用 HanaLLM 的 B2+ 拟合 R = h2 + c_s (h2 - h1)
+（`loop_parity` 检查它，c = 0 逐位相同）；它的常数在 v1.0 上拟合。测得（UD-Q6_K_XL、M4 Max、teacher-forced 平均
+NLL，散文 / 代码 / 数学各 1022 token）：stock 0.968 / 0.431 / 0.469；v1.0 T=2 0.964 / 0.428 / 0.473、T=3 0.973 / 0.436 / 0.473、
+T=2 + b2plus 0.965 / 0.430 / 0.471；v2.2 T=2 0.951 / 0.431 / 0.466、T=3 0.951 / 0.436 / 0.471——在代码与
+数学上处于 stock 的噪声之内，正如 adapter 自己的多种子审计所说。decode 每 token 读 56（T=2）或 72（T=3）层，而不是 40。
+
 ## 实测（M5 Max，128 GB）
 
 **Measured on：**Apple M5 Max，128 GB，macOS 27.2，Qwen3.8-Flash-Next 包，贪婪，200 个生成 token，Strata 引擎版本
@@ -303,7 +313,9 @@ top-1 一致率 95.4% 对 95.8%，平均 KL 0.0207 对 0.0186。
 | `STRATA_METAL_PROMPT_CHUNK=N` | 提示词块大小（默认常驻 2048；流式见上文） |
 | `STRATA_METAL_MTP_Q8=0` | 草稿层的矩阵用 BF16 而不是 Q8_0 |
 | `STRATA_METAL_MTP_CHAIN=0` | 每个起草步一次 GPU 提交，而不是每轮一次 |
+| `Q4M_DECODE_PAIR=1` | 实验性 Qwen4 `.strata` 路由专家：多 token decode 窗口里，选中同一专家的两个 token 之间共享权重解包 |
 | `STRATA_METAL_FUSE=0`、`STRATA_METAL_LAZY_FOLD=0` | 关掉两个 decode 融合（token 相同，更慢） |
+| `STRATA_METAL_GDN_REUSE=1` | 实验性单序列 decode：把验证期的最终 GDN 状态保留下来，使完全被接受的窗口不需要递归重放。每层多用一个 GDN 状态缓冲 |
 | `STRATA_METAL_PROMPT_EXPERTS=v3` | 提示词专家 GEMM 用 M5 布局。在 M1 Max 上失败，所以那里关闭（默认 v2） |
 | `STRATA_METAL_STREAM=1` / `=0` | 即使包装得下也从 SSD 流式读取专家 / 绝不（默认按尺寸决定） |
 | `STRATA_METAL_CONTIG=0` | 流式：即使有专家拷贝也读模型文件 |

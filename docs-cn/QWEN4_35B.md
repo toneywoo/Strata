@@ -1,6 +1,6 @@
 # 3x Tesla V100 上的 Qwen4-35B-A3B（q4_lite）
 
-> 译自 [docs/QWEN4_35B.md](../docs/QWEN4_35B.md)｜基线 commit `eb6613f`（2026-12-18 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
+> 译自 [docs/QWEN4_35B.md](../docs/QWEN4_35B.md)｜基线 commit `dcdffb0`（2026-12-22 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
 
 Qwen4-35B-A3B 是 `qwen4exp` 架构上 `q4_lite` 形状的第一个公开模型。引擎有这个形状
 （`-DSTRATA_GEOMETRY=q4_lite`）；已发布的 GGUF 需要先做三个转换。本页是在 3x
@@ -412,7 +412,12 @@ cmake --build build-vision --target strata-vision -j 8
   都草稿，在放置专家之前定显存预留，并且在包缺失/损坏或显式请求 `--parallel > 1` 时带
   一行日志干净地回退到 MTP（或纯解码）。
 
-AMD（`hip`）、Mac（`metal`）、Intel（`sycl`）与前 Turing 的 NVIDIA（`sm_70` V100）在 UI 中
+在 32 GB 的 Intel Arc Pro B70 上，Control 对 Compact、Balanced 与 Ultra 默认使用 `strata-q4-lite`。Intel Arc 上的新装系统，Control 只在层级超出显存、**Read pictures** 关闭、系统 RAM 足够且包支持 `strata_on_main` 时才自动选主 SYCL 引擎。
+
+要在 B70 上用主 SYCL 引擎，关掉 **Read pictures**、把 **Concurrent requests** 设为 1，并在启动 Control 前设 `STRATA_QWEN4_ON_MAIN=1`。
+在 Battlemage 上，于 run config 里用显式的包与 draft 词表选择 DFlash2。宽度不设则用六个位置与 0.35 的置信度。
+
+AMD（`hip`）、Mac（`metal`）与前 Turing 的 NVIDIA（`sm_70` V100）在 UI 中
 不提供 Qwen4 DFlash2，如果配置请求它它们干净地回退到 MTP。
 
 **配置选定的自定义包。**服务器也接受一个 run config 自己的草稿器
@@ -443,20 +448,21 @@ Qwen4 DFlash2 用 `block-input`（捕获层 `target + 1` 的 post-HC-mix 块输�
 窗口持有 8 行：16 槽时每行都是一个槽的 token，没有剩下的东西可用来草稿——这就是为什么
 `--batch-mtp` 在那里读起来结果相同。
 
-## 14. ISTA-DAS 的 GSQ-RCO 文件（IQ2_S、IQ3_XXS、IQ3_S）
+## 14. ISTA-DAS 的 GSQ-RCO 文件（IQ2_S、IQ3_XXS、IQ3_S、Q2_K_XL）
 
 [ISTA-DASLab](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF) 的
 Qwen4-35B-A3B GSQ-RCO GGUF（Apache-2.0、IST Austria）是普通 GGUF、给每个张量它自己的类型：
 GSQ 量化每个张量，RCO 在大小预算下按张量挑类型。文件用 GSQ
 （[arXiv:2604.18556](https://arxiv.org/abs/2604.18556)）与 RCO
 （[arXiv:2605.00649](https://arxiv.org/abs/2605.00649)）制作；模型卡要求用户引用两者。
-Strata 在 NVIDIA（CUDA）与 AMD（HIP）卡上运行四个尺寸中的三个（第四个 Q2_K_XL 没有检查过）：
+Strata 在 NVIDIA（CUDA）、AMD（HIP）与 Intel Arc（SYCL）上提供全部四个尺寸。IQ2_S、IQ3_XXS 与 IQ3_S 已在 NVIDIA 与 AMD 上硬件核验；Q2_K_XL 由一位用户在 CUDA 上硬件跑过（RTX 5070 Ti、Blackwell sm_120、引擎 0.1.79）——它的路由类型与 IQ1_S 的 gate/up 及 IQ2 的 down 由同一批源文件覆盖——AMD 上还没有跑过：
 
 | 文件 | bpw | 大小 | 路由 gate/up 类型（40 层） | 路由 down 类型（40 层） |
 | --- | ---: | ---: | --- | --- |
 | `Qwen4-35B-A3B-GSQ-RCO-IQ2_S-00001-of-00002.gguf` | 2.75 | 13.39 GB | IQ1_S 3, IQ1_M 3, IQ2_XXS 15, IQ2_XS 9, IQ2_S 3, IQ3_S 7 | IQ2_XXS 3, IQ2_XS 10, IQ2_S 9, IQ3_XXS 2, IQ3_S 16 |
 | `Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf` | 3.25 | 15.54 GB | IQ1_M 1, IQ2_XXS 5, IQ2_XS 4, IQ2_S 9, IQ3_XXS 3, IQ3_S 18 | IQ2_XXS 1, IQ2_XS 1, IQ2_S 4, IQ3_XXS 4, IQ3_S 30 |
 | `Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf` | 3.50 | 16.61 GB | IQ1_M 1, IQ2_XXS 2, IQ2_XS 1, IQ2_S 2, IQ3_XXS 7, IQ3_S 27 | IQ2_S 1, IQ3_XXS 2, IQ3_S 37 |
+| `Qwen4-35B-A3B-GSQ-RCO-Q2_K_XL-00001-of-00002.gguf` | 3.00 | 14.46 GB | IQ1_S 1, IQ2_XXS 9, IQ2_XS 8, IQ2_S 11, IQ3_S 10, IQ3_XXS 1, Q4_K 1 | IQ3_S 24, IQ2_XXS 3, IQ2_S 6, IQ3_XXS 3, IQ1_S 1, IQ2_XS 3, Q4_K 1 |
 
 gate 与 up 在一层中总是共享一个类型。注意力与共享专家张量是 IQ4_XS / Q4_K / Q5_K / Q6_K /
 Q8_0，token 嵌入是 BF16。文件的"第二分片"是 n-gram 表，模型卡把它一次存在 `ngram/`
@@ -596,3 +602,27 @@ MTP（`--spec 2`）+19 到 +21 %、提示词 +9 到 +11 %、回答与 logits 逐
 关掉它：把 `STRATA_HALO_Q4=0`（Strix Halo）或 `STRATA_RDNA23=0`（RX 7900）放进 run config
 的 `env` 节或 Control 的环境。一对名字中任一个的你自己的值、无论是什么，都会被保留，Control
 不对那一对加任何东西。GGUF 构建（Unsloth UD、GSQ-RCO）没有默认。
+## 16. AtomicChat Uncensored v6（CUDA、选择性开启）
+
+显式选择一个构建，例如 `strata launch --family qwen4-35b-a3b --model AD-Uncensored-IQ3_S`。
+第一个文件来自 [AtomicChat](https://huggingface.co/AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF/tree/c2fc3f679f1b67e461fb304a25985f73804dfbf5)。
+Strata 用它现有的 Unsloth 词表。IQ2_XXS、IQ2_XS 与 IQ3_S 用 IQ4_NL，IQ4_XS、Q4_K_M 与 Q5_K_M 用 Q5_1，Q6_K 与 Q8_0 用 Q8_0。
+前五个构建的表与原来的第二个文件不同，所以生成的文本可能有差异。默认推荐保持不变。
+## 17. Strix Halo 上可选的四列投影（HIP、GGUF）
+
+对带 `-DSTRATA_HALO_Q4_BUILD=ON` 的 `q4_lite` 构建，在引擎环境里设 `STRATA_HALO_Q4=1` 与
+`STRATA_HALO_Q4_INJECT_EXACT=1`，可在 prefill 期间试一个更窄的核。
+第二个开关默认关，与 `STRATA_HALO_Q4_EXACT` 无关。不设它或用 `0` 就回到 usual 路径。
+
+这个核跟随在集成 40-CU Radeon 8060S 上用 rocBLAS `5.5.0.cd957402` 观察到的三路归约顺序。
+每个可见设备都必须是 Strix Halo，即使构建里也含 Strix Point（gfx1150）。
+这个核只处理单独的 BF16 hyper-connection 注入：8,192 个输入、四个输出、
+1–4,096 行、行 stride 8,192 或 8,256。其他库版本、融合投影与受支持的 hipBLASLt
+选择都保留它们现有的路径。
+
+模式 `1` 在首次使用时、以及行数或 stride 变化时，把每行全部四个 FP32 输出与库比较。
+模式 `2` 在每一次符合条件的调用上重复这个检查、供诊断用。在 stderr 里找 `halo_inject_check`。
+位不匹配会为该 GEMM 实例禁用这个核、并把当前投影经库重跑。一次成功的形状检查只覆盖
+被检查过的输入。两种模式都不动解码。
+
+SYCL GGUF 调优见 [Battlemage 上的 Qwen4-35B-A3B GGUF](INTEL.md#qwen4-35b-a3b-gguf-on-battlemage)。

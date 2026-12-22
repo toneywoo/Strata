@@ -1,6 +1,6 @@
 # 较旧的 GPU（实验性）
 
-> 译自 [docs/OLDER_GPUS.md](../docs/OLDER_GPUS.md)｜基线 commit `7db5058`｜2026-12-13 译｜[索引与约定](INDEX.md)
+> 译自 [docs/OLDER_GPUS.md](../docs/OLDER_GPUS.md)｜基线 commit `dcdffb0`（2026-12-22 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
 
 这一页给带比 RTX 20 系列更旧的 NVIDIA 卡、较旧 AMD 卡，或想调优的 Turing 卡的人。
 常规安装请用适配你硬件的应用安装器或 [Terminal](INSTALL.md#terminal)。Pascal 与 Volta 用
@@ -183,14 +183,14 @@ GP100（P100、PH402）是唯一没有 `__dp4a` 的 Pascal 芯片。它的稠密
   1,536-query 块的注意力每 QSA 层 43.3 -> 30.8 ms，四颗芯片上 8K-150K token 提示词少 2-3% 时间；
   我们这里没有测过，也没人测过计算能力 6.1。`qsa_pattn_parity`（随
   这个构建的测试构建）在随机数据上核对字节。
-- **`STRATA_SELECT_LONG=1`**（decode，带 `STRATA_EXPERIMENTAL_SM60` 的 CUDA 构建，计算能力 6.x 默认开启）：超过
+- **`STRATA_SELECT_LONG=1`**（decode，任何 CUDA 构建；它的两半在计算能力 6.x 上默认开启）：超过
   `STRATA_SELECT_LONG_AT` 单元（默认 65,536）后，decode 窗口的 QSA select 对每 query 跑多个 CTA 上的 top-k（六个内核）
   与不用 warp shuffle 的 decode 块打分器，代替每 query 一个 CTA。它们返回相同的 id 与相同的分数比特
   （`qsa_select_long_parity` 在随机数据上核对这一点）。每个多花每次调用几个内核，只有长上下文
   才付得回，所以校验器为它保留第二套窗口图：预期显存里多些图的空间，阈值以下
   没有任何变化。`STRATA_TOPK_MULTI=0` 与 `STRATA_SCORES_DX=0` 关掉其中一半。作者测得：四颗 GP100 芯片、
   每名专家常驻、`--pipeline-windows 3`，115K 上下文 decode 400 token 51.0 -> 52.5 tok/s (+2.9%)，64K 以下
-  无变化；我们没有测过。不带 sm_6x 内核的构建忽略这个开关并给出警告。
+  无变化；我们没有测过。HIP 构建没有这样的内核，忽略这个开关并给出警告。
 
 这些改动没有在计算能力 6.1 上测过，它有 `__dp4a`。GP100 卡的两条实用提示：默认
 应用时钟是 759 MHz，而层拆分让每颗芯片在一个窗口的大部分时间闲置，所以锁定时钟
@@ -274,7 +274,7 @@ GEMM 路线是选择性开启的，因为它的相等性是 cuBLAS 构建的属�
 
 ## Quadro RTX 8000 与其他 Turing 卡
 
-Turing（sm_75）有 FP16 张量核心，但没有原生 BF16 或 TF32 张量核心。两个现成的、选择性开启的开关值得
+Turing（sm_75）有 FP16 张量核心，但没有原生 BF16 或 TF32 张量核心。三个现成的、选择性开启的开关值得
 在你自己的负载上比较：
 
 - `STRATA_BF16_TC=1` 把 BF16 投影操作数转为 FP16，用 FP16 张量核心配 FP32 累加。sm_75 上默认
@@ -282,6 +282,8 @@ Turing（sm_75）有 FP16 张量核心，但没有原生 BF16 或 TF32 张量核
   舍入不同。
 - `STRATA_SELECT_SIMT=1` 在 sm_80 之前的 CUDA 路径上用 tiled FP32 QSA 块打分器而不是 warp 打分器。`=0` 保留
   warp 打分器。它不启用 TF32，求和顺序也不同。
+- `STRATA_Q8_V70=1` 把 2-4 列的稠密 Q8_0 GEMV（投机解码的验证窗口）的块循环展开来跑，
+  如在 V100 上那样（[NVIDIA_V100.md](NVIDIA_V100.md)）。与默认内核逐位相同。不与 `STRATA_TSUM=1` 同用。
 
 在启动引擎之前或在模型配置的 `env` 对象里设置这些变量，然后重启。把这些字段合并进
 已有配置；这不是一份完整的运行配置：

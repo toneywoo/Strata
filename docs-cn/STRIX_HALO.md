@@ -1,6 +1,6 @@
 # Strix Halo（Ryzen AI Max，gfx1151）
 
-> 译自 [docs/STRIX_HALO.md](../docs/STRIX_HALO.md)｜基线 commit `69332f6`（2026-12-21 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
+> 译自 [docs/STRIX_HALO.md](../docs/STRIX_HALO.md)｜基线 commit `dcdffb0`（2026-12-22 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
 
 这一页给带 Ryzen AI Max "Strix Halo" 电脑的人（Radeon 8060S / 8050S，RDNA 3.5，`gfx1151`，
 CPU 与 GPU 共享一个 LPDDR5X 池子）。Strata 在那上面经由与 [AMD_HIP.md](AMD_HIP.md) 中 Radeon 卡
@@ -18,8 +18,8 @@ CPU 与 GPU 共享一个 LPDDR5X 池子）。Strata 在那上面经由与 [AMD_H
 
 | 系统 | 安装什么 | 引擎变体 |
 | --- | --- | --- |
-| Linux | `Strata-0.2.36-linux-x86_64.AppImage`（首次启动时下载引擎），或 `strata launch` | `linux-x86_64-hip-halo` |
-| Windows | `Strata-0.2.36-windows-x64-setup.exe`（首次启动时下载引擎），或 `strata launch` | `windows-x86_64-hip-rdna3` |
+| Linux | `Strata-0.2.38-linux-x86_64.AppImage`（首次启动时下载引擎），或 `strata launch` | `linux-x86_64-hip-halo` |
+| Windows | `Strata-0.2.38-windows-x64-setup.exe`（首次启动时下载引擎），或 `strata launch` | `windows-x86_64-hip-rdna3` |
 
 打包的引擎带有 gfx1151 匹配的 hipBLASLt 调优表并自行选中它。设置能识别 `gfx1151` 与
 PCI ID `1002:1586`；其他集成 Radeon 芯片有各自独立的支持限制。统一内存只计一次。设置不会
@@ -35,7 +35,7 @@ Windows 上，[STRIX_HALO_WINDOWS.md](STRIX_HALO_WINDOWS.md) 有 0.2.7 配 Qwen 
   （`MemAvailable` 减去留给系统的 6 GiB；`STRATA_UMA_HEADROOM_GIB`
   改动这个 6）。
 - **gfx11 矩阵核心。**提示词注意力、块打分器、提示词 GEMM 与提示词专家为
-  gfx1100 / 1101 / 1102 / 1103 / 1150 / 1151 提供 WMMA 内核。这个列表之外的 gfx11 部件（gfx1152）
+  gfx1100 / 1101 / 1102 / 1103 / 1150 / 1151 / 1152 提供 WMMA 内核。这个列表之外的 gfx11 部件（gfx1153, ...）
   走可移植路径。
 - **hipBLASLt 表。**`terminal/tools/hip/gfx1151-hipblaslt-100401.txt` 对应 ROCm 7.14.1 的 hipBLASLt（`100401`），
   包括 `--prefill 16384` 下的提示词
@@ -178,6 +178,9 @@ Strix Halo 芯片通常负责画你的桌面，它的显存就是你的内存。
 - **一份内存，只计一次。**自动专家缓存大小取 GPU 报告的空闲量与 OS 报告的
   可用量中较小者，减去给桌面的预留（8 GiB 与内存 8% 中较大者；改动大小时启动行会说明）。
   `STRATA_UMA_RESERVE_GIB=N` 设置预留（`0` = 不留）。`--expert-cache N` 永远不会被改动。
+- **缓存之后的开销也计入。**在共享 RAM 的 GPU 上，自动大小还给加载在缓存之后分配的东西
+  （验证窗口的 capture 与提示词路径）留出空间，2,560 MiB，在一块 Radeon 890M 上测得它是
+  2.4 到 2.5 GiB。`STRATA_UMA_LATE_MIB=N` 设置它。
 - **芯片旁边有一张自己的卡**（例如 Radeon AI PRO R9700）。那张卡是推荐的 Main 卡，芯片
   在卡角色里保持 Off。如果你偏要在层拆分里指名芯片（`--gpus 0,1`，或配置的 `"gpu": [0, 1]`），
   拆分会照办：芯片拿前面的层、永远不拿最后一程，图片读取器在那张自己的卡上启动，

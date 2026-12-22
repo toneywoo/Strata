@@ -1,6 +1,6 @@
 # Linux 与 Windows 上的 Intel Arc
 
-> 译自 [docs/INTEL_ARC.md](../docs/INTEL_ARC.md)｜基线 commit `7db5058`｜2026-12-13 译｜[索引与约定](INDEX.md)
+> 译自 [docs/INTEL_ARC.md](../docs/INTEL_ARC.md)｜基线 commit `dcdffb0`（2026-12-22 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
 
 Strata 在 Linux 上经由 SYCL（Intel oneAPI）后端在 Intel Arc 卡上运行（Windows 上 `strata-inkling` 有原生支持）。
 这一页给带 Arc A 系列（Alchemist）或 B 系列（Battlemage）卡的人。它覆盖发布版 Terminal 路线、你需要的东西、
@@ -263,6 +263,14 @@ cmake --build build-sycl-win --target strata-inkling
 注意：`windows-x86_64-sycl` 包在 Windows 11 上原生打包 `strata-engine.exe`（`tools/packaging/build_sycl_windows.py`）
 与 `strata-inkling.exe`，不需要 Docker 或 WSL2。较早还有一位 Linux 测试者在带 Arc 的 WSL2 上使用过，
 不过 Linux 的 `setup_intel.py` 在 WSL2 里读不到 `/sys/class/drm`。
+
+### Windows 上的 Qwen4-35B-A3B（`strata-q4-lite`）
+
+Qwen4 引擎的 Windows SYCL 包是提前编译的、没有 SPIR-V 退路，所以它只在为它构建的卡上启动。
+0.1.78 包覆盖 `bmg-g31`（Arc Pro B70 / B65），即维护者用来测试的卡。从 0.1.79 起包也
+携带 `bmg-g21`（B580 / B570 / B50 / B60）：引擎已经在 Linux 的真实 G21 硬件上跑过 AOT `bmg-g21`（下面两行 B60），
+Windows 的启用是社区贡献的、且**尚未在 Windows 的 G21 卡上测过**——第一批 B580 报告
+欢迎发到[报告问题](#报告问题)。A 系列卡留在 0.1.74 包；包没有指名的卡绝不会得到它。
 
 ## 报告问题
 

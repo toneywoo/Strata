@@ -1,6 +1,6 @@
 # NVIDIA Tesla V100 / Titan V (Volta, sm_70)
 
-> 译自 [docs/NVIDIA_V100.md](../docs/NVIDIA_V100.md)｜基线 commit `7db5058`｜2026-12-13 译｜[索引与约定](INDEX.md)
+> 译自 [docs/NVIDIA_V100.md](../docs/NVIDIA_V100.md)｜基线 commit `dcdffb0`（2026-12-22 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
 
 本页面向在 V100 或 Titan V 上运行 Strata 的用户。Volta 使用实验性的 CUDA 12 引擎，当前版本通过
 应用安装器或 Terminal 把它作为引擎组件提供（[INSTALL.md](INSTALL.md)）。CUDA 13 不能运行 Volta。
@@ -86,7 +86,7 @@ cmake --build build --target strata -j
 | `STRATA_GR_V70=1` | token 拆分的 hyper-connection 读取：down 与 up 投影每行每 token 一个 warp。与默认读取逐位一致；每张卡启动时在 1-8 个 token 上对照默认读取检查，任何输出不同就保留默认读取。 |
 | `STRATA_Q8_GATHER_WIDE=0` | 关掉实验性构建在 compute capability 7.5 以下使用的 8 宽 int8 KV gather（#1095）。 |
 | `STRATA_GDN_REC_WARP=2` | 提示词的链拆分 DeltaNet 循环（#1098）。改变 FP32 求和顺序，所以默认仍是流水线内核。`1` 是逐位精确的免同步变体；`STRATA_GDN_CHUNK=1` 是分块路径。 |
-| `STRATA_Q8_V70=1` | 2-4 列的稠密 Q8_0 GEMV，块循环展开（`n_in` 是 1024 的倍数）。与默认内核逐位一致。不与 `STRATA_TSUM=1` 同用。 |
+| `STRATA_Q8_V70=1` | 2-4 列的稠密 Q8_0 GEMV，块循环展开（`n_in` 是 1024 的倍数）。与默认内核逐位一致。不与 `STRATA_TSUM=1` 同用。Turing（sm_75）上也可用。 |
 
 Volta 的 tensor core 只接受 FP16。模型的 BF16 权重会被转换，超出 FP16 范围的权重会饱和
 （历史一节的检查中没有出现）。

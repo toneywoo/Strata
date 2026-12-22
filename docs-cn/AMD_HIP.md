@@ -1,6 +1,6 @@
 # AMD Radeon：HIP 后端
 
-> 译自 [docs/AMD_HIP.md](../docs/AMD_HIP.md)｜基线 commit `69332f6`（2026-12-21 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
+> 译自 [docs/AMD_HIP.md](../docs/AMD_HIP.md)｜基线 commit `dcdffb0`（2026-12-22 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
 
 Strata 通过 HIP 后端在 AMD Radeon 卡上运行，是与 NVIDIA 上相同的引擎为 AMD 编译。本页面向拥有 RX 6000、7000 或
 9000 卡或一块 Radeon AI PRO R9700 的人，以及任何从源码构建引擎的人。Ryzen AI Max "Strix Halo" APU 有自己的
@@ -38,16 +38,17 @@ Linux 上的源码检出（[SOURCE_INSTALL.md](SOURCE_INSTALL.md#amd-卡)）：
 | RX 6800 / 6900 系列、RX 6700 XT | gfx1030、gfx1031 | 有包、没在真实卡上测过（[RDNA2](#rdna2-gfx1030)） |
 | Ryzen AI Max（Strix Halo） | gfx1151 | [STRIX_HALO.md](STRIX_HALO.md) |
 | Radeon 780M / 760M | gfx1103 | Linux、选择性开启构建：[RADEON_780M.md](RADEON_780M.md) |
+| Radeon 860M / 840M（Ryzen AI 300、Krackan Point） | gfx1152 | 设置为它构建引擎；矩阵核心内核用 gfx1151 的（在一块 Radeon 840M 上核对过，[报告](#community-and-older-card-notes)）。还没有模型运行报告 |
 | Instinct MI50 / MI60、Radeon VII | gfx906 | 源码构建、社区测过（[gfx906](#gfx906-instinct-mi50--mi60-radeon-vii-wave64-built-from-source)） |
 
-Strix Point（890M / 880M，gfx1150）与 Krackan（860M / 840M，gfx1152）被命名但设置不支持。RDNA1（gfx1012）
+Strix Point（890M / 880M，gfx1150）与 Krackan（860M / 840M，gfx1152）是 Ryzen AI 300 线的集成 Radeon；设置为两者都编译引擎（`STRATA_EXPERIMENTAL_GFX1150=0` / `STRATA_EXPERIMENTAL_GFX1152=0` 关掉其中一个）；两者都未验证，都没有调优默认或调优表。RDNA1（gfx1012）
 手工构建：[OLDER_GPUS.md](OLDER_GPUS.md#amd构建-gfx906-与-gfx1012)。
 
 <a id="ready-made-packages-023"></a>
 ## 现成的包
 
 Terminal 一行安装与 `strata update` 挑选 GPU 代码覆盖这张卡的包。应用安装器
-（`Strata-0.2.36-windows-x64-setup.exe`、`Strata-0.2.36-linux-x86_64.AppImage`）里面没有引擎：应用首次启动时
+（`Strata-0.2.38-windows-x64-setup.exe`、`Strata-0.2.38-linux-x86_64.AppImage`）里面没有引擎：应用首次启动时
 为这张卡下载匹配的包。你也可以在设置里按 **Update engine**（或运行 `strata update`）。
 
 | 包（variant） | OS | 里面的 GPU 代码 | ROCm |
@@ -126,7 +127,7 @@ Monitor 从 Linux sysfs 显示卡的负载、显存、温度与功率。
 ## Windows
 
 安装[应用](INSTALL.md)（来自 [release 页面](https://github.com/Niko1221/Strata/releases/latest)的
-`Strata-0.2.36-windows-x64-setup.exe`；它为卡下载引擎），或安装 [Terminal](INSTALL.md#terminal) 并运行
+`Strata-0.2.38-windows-x64-setup.exe`；它为卡下载引擎），或安装 [Terminal](INSTALL.md#terminal) 并运行
 `strata launch`。你需要 Windows 10 或 11（64 位）、一张受支持的卡与当前的 AMD 驱动。无需 ROCm 或 HIP SDK、
 无需编译器、无需管理员权限。`START-HERE.bat --backend hip` 是给开发者的源码检出选项，不是启动发布应用的
 方式。
@@ -206,6 +207,11 @@ GPU 与二进制编译时的架构比较并要求 wave32。带到另一张卡的
 
 - 如果 CMake 找不到 HIP 编译器，加 `-DCMAKE_HIP_COMPILER=/path/to/rocm/llvm/bin/clang++`。使用同一个 ROCm
   安装的编译器与库。
+- 大内核文件每个要几分钟才能链接，因为一个文件的按架构 fatbinary 在单核上链接。
+  `-DSTRATA_HIP_LTO_PARTITIONS=auto`（或一个数字，例如 `8`；Clang 本身在这里不接受 `auto`）把那份 LTO
+  codegen 分给那么多 `ld.lld` 分区。它默认关、仅限 Clang，并给 HIP flags 加上 `-flto -fuse-ld=lld`。
+  只在一块 RX 9060 XT 的 `gfx1200` 上测过：`native_mmvq.cu` 7.2 -> 4.1 分钟、`iq_kernels.cu`
+  5.4 -> 3.2 分钟（#9971）。带着它的运行时性能还没有测。
 - 不要在一个构建里同时启用两个 GPU 后端。
 - Linux 引擎包：`VARIANT=rx6000 tools/packaging/build_hip_linux.sh`。
 - **手工构建的引擎没有调优表。**打包引擎在二进制旁边带 `tuning/<arch>-hipblaslt-<version>.txt`
@@ -325,13 +331,25 @@ KV 流式让引擎在第一个请求上停止（"verify: unspecified launch fail
 | `STRATA_PLE_AUTO_RAM=0` | 全部 | RAM 放得下时开 | 未给 `--ple-io` 时把 n-gram 表留在 RAM（RDNA4：8K 提示词 +22.5%，见 [RDNA4](#rdna4-gfx1201)）；`=0` 保留直接读取 |
 | `STRATA_TOPK_OLD=1`、`STRATA_TOPK_STREAM=0` | HIP | 关 | 运行原版 top-k 内核，或 90K-135K 区间的寄存器内核 |
 
+### 选择性开启的原地 Q8_0 打包（`STRATA_Q8_INPLACE=1`）
+
+在 gfx11 上，默认的 `STRATA_Q8_PACKED=1` 为 decode 保留稠密 Q8_0 矩阵的第二份打包副本。在 Qwen4-35B-A3B 上
+那份副本是 110 个矩阵、1,275 MiB 显存。当专家装不下整张卡时，这份内存更值得当专家槽。`STRATA_Q8_INPLACE=1`
+改为把同样的矩阵原地打包：同一个 decode 内核读它们，所以回答与 `STRATA_Q8_PACKED=1` 逐位相同，
+启动日志说 `+0.0 MiB VRAM`。
+
+一块 RX 7900 XTX、Windows 11、引擎 0.1.78、nokeepai Qwen4-35B-A3B Q6_K（29.6 GiB 专家）、`--kv int8`、MTP `--spec 3`、
+热服务器、9 次 128 token 回答的中位数：专家槽 5,433 -> 5,923，带 MTP 的 decode 121.2 -> 128.3 tok/s、
+不带 MTP 93.7 -> 97.2 tok/s，8K 提示词 2,851 -> 3,083 tok/s。Q8_0 稠密矩阵少的包可收回的很少（ISTA-DASLab
+IQ3_S：6 个矩阵、51 MiB）。它保持选择性开启；只在这一块卡上测过。
+
 ### gfx11 上选择性开启的分块提示词 GDN
 
 `STRATA_GDN_CHUNKED=1` 在 gfx11 矩阵核心上以 16-token 块运行提示词的门控 DeltaNet 递归，FP16 操作数与 FP32
 累加，并融合输出 norm。它默认关闭，因为舍入与逐 token 的 FP32 递归不同。同名的 CUDA 开关使用单独的 FP32
 实现。`=2` 在这里与 1 相同。
 
-HIP 路径接受 gfx1100、gfx1101、gfx1102、gfx1150 与 gfx1151，以及至少 64 token 的提示词块。其他卡、更短的块、
+HIP 路径接受 gfx1100、gfx1101、gfx1102、gfx1150、gfx1151 与 gfx1152，以及至少 64 token 的提示词块。其他卡、更短的块、
 不能被 8 整除的输出行 stride、以及 `STRATA_GDN_REC_HEADS` 使用现有的递归。速度与数值检查只在 gfx1151 上运行。
 
 > **Measured on:** Ryzen AI Max+ 395（gfx1151）、ROCm 7.14.1、UD-IQ4_XS、引擎版本未记录、整提示词
@@ -393,6 +411,18 @@ HIP 移植。在 gfx12 上它对那些批次默认开启，`STRATA_SCORES_THREAD
 把字段合并进现有配置（这不是一份完整的运行配置），一次改一个设置、重启引擎，移除它即可回去。如果引擎在
 systemd 单元里运行，用 `MemoryMax` 限制它、绝不用 `MemoryHigh`：`MemoryHigh` 计入 `--mmap-experts` 读取的
 页缓存。
+
+**带大型 CPU 专家补员的 RX 6000 卡（gfx103x）（#9873）。**在独显 RDNA2 卡上，引擎为留在 RAM 的专家经 KFD SVM
+映射几十 GB 宿主内存。IOMMU 处于 Translated 模式时，内核的 DMA 地址分配器可能耗尽自己：
+`kfd_svm: svm_range_dma_map_dev: failed -12 dma_map_page` 重复上万次，随后是 segfault、并在报告的案例里
+一次内核 oops 与冻结的机器。引擎现在在 Linux 的独显 gfx103x 上默认设置 `GPU_PINNED_MIN_XFER_SIZE`
+（分页副本经运行时的暂存缓冲走、而不成为 userptr 映射），这让大多数新副本避开 SVM DMA-map 路径；
+注册的专家 arena 本身按设计仍是 userptr。如果刷屏仍出现，用 `iommu=pt`（IOMMU Passthrough）启动：
+在报告的 RX 6650 XT（62 GiB RAM、Ubuntu 24.04、内核 7.0.0-44）上同样负载一整天干净。
+`HSA_USERPTR_FOR_PAGED_MEM=0` 是进程内退路；在那台机器上、`iommu=pt` 已开时它花掉约 8-11% 的
+decode 吞吐（44.7 对 48.7-50.1 tok/s），所以它不是默认。一块 RX 6650 XT 是一台机器；gfx1032 还没有
+其他报告。如果你看到 `failed -12` 刷屏，请附上内核日志摘录、`dmesg | grep -i iommu`，以及 `iommu=pt`
+或 `HSA_USERPTR_FOR_PAGED_MEM=0` 是否让它消退。
 
 ## RDNA4 (gfx1201)
 
@@ -495,8 +525,9 @@ Strix Halo 有单独的速度开关（[STRIX_HALO.md](STRIX_HALO.md)）。
 
 ## 社区验证过的卡
 
-由其拥有者运行，不在维护者的机器上。设置像接受 gfx1100 与 gfx1201 一样接受它们。gfx1200 有一份随附的
-hipBLASLt 表；gfx1101 没有（用[调优表](#调优表)做一份并比较提示词速度）。
+由其拥有者运行，不在维护者的机器上。设置像接受 gfx1100 与 gfx1201 一样接受它们。`terminal/tools/hip`
+随附 gfx1200（`100202`）与 gfx1101（`100401`、hipBLASLt 1.4.1）的 hipBLASLt 表；其他 hipBLASLt 版本
+没有（用[调优表](#调优表)做一份并比较提示词速度）。
 
 > **Measured on:** 每行的机器、Coder IQ1_M、MTP、拥有者调优的表。
 

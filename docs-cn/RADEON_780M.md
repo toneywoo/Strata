@@ -1,6 +1,6 @@
 # Radeon 780M / 760M (Ryzen 7040 / 8040, gfx1103)：在 Linux 上从源码构建
 
-> 译自 [docs/RADEON_780M.md](../docs/RADEON_780M.md)｜基线 commit `7db5058`｜2026-12-13 译｜[索引与约定](INDEX.md)
+> 译自 [docs/RADEON_780M.md](../docs/RADEON_780M.md)｜基线 commit `dcdffb0`（2026-12-22 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
 
 Radeon 780M（Phoenix / Hawk Point、RDNA3、`gfx1103`）通过与 [AMD_HIP.md](AMD_HIP.md) 中 Radeon
 卡相同的 HIP 后端运行 Strata。**状态：实验性且选择性开启**（`STRATA_EXPERIMENTAL_GFX1103=1`）：
@@ -129,6 +129,16 @@ export STRATA_SELECT_WMMA=1   # the block scorer on matrix cores
 export STRATA_PF_FUSED=1      # the prompt experts on the fused int8 kernels (on by default; =0 keeps MMQ where a build has it, the native int8 kernels in the release builds)
 export STRATA_HC_UPMIX=1      # the hyper-connection up projection with its epilogue
 ```
+
+**选择性开启：在 780M 上用 890M 的 PP890 提示词专家内核。**PP890 内核（`moe_pp890.cuh`、`STRATA_PP890_MOE`、0.2.34）只编译进
+arch 列表带 gfx1150 的构建。gfx1103 构建用 `-DSTRATA_HIP_PP890_GFX1103=ON` 得到它们，然后运行
+时 `STRATA_PP890_MOE=1 STRATA_PF_DM16=1` 把 GSQ-RCO i-quant 对的提示词专家放上它们（IQ3_S 对在 PP890 内核上，
+其余对在 `native_h11p_kernel` 上）。没有这个选项时构建编译出与先前相同的代码（带选项而不带
+`STRATA_PP890_MOE` 时，回答与 main 的逐 token 相同）。在一块 Radeon 780M 上测得
+（Ryzen 7 255、64 GB DDR5、Linux、ROCm 10.1、Qwen4-35B-A3B GSQ-RCO-IQ3_XXS、32K 上下文、int8 K/V、MTP 开、`--prefill 8192`、server、2 轮交错）：
+5.9K token 时提示词 427 / 433 -> 508 / 483 tok/s，20.5K 时 451 / 473 -> 613 / 566；贪婪代码与散文回答相同；三条 ~5K 提示词上
+前 64 个 token 不同（共享前缀上的平均 KL 0.0008、top-1 484 中 481）。同批运行里散文 decode 读得 27.1 / 24.6，
+对照 29.3 / 29.2 tok/s（相同 token；未解释）。
 
 ## 6. 引擎 flag
 
