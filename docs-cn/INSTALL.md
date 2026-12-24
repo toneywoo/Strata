@@ -1,8 +1,8 @@
 # 安装 Strata
 
-> 译自 [docs/INSTALL.md](../docs/INSTALL.md)｜基线 commit `dcdffb0`（2026-12-22 随上游 main 重译）｜2026-12-12 译｜[索引与约定](INDEX.md)
+> 译自 [docs/INSTALL.md](../docs/INSTALL.md)｜基线 commit `b931c30`（2026-12-24 随上游 main 重译）｜2026-12-12 译｜[索引与约定](INDEX.md)
 
-这一页给所有安装或更新 Strata（0.2.38 版）的人。要图形界面就用**桌面应用**，要 `strata launch`
+这一页给所有安装或更新 Strata（0.2.41 版）的人。要图形界面就用**桌面应用**，要 `strata launch`
 与编程工具就用 **Terminal**。两者都用发布的引擎包。普通安装不需要源码检出或启动用的 `.bat` 文件。
 
 ## 快速开始
@@ -38,10 +38,10 @@
 
 1. 打开[最新发布](https://github.com/Niko1221/Strata/releases/latest)。
 2. 下载适配你系统的单一安装器。每个系统一个，不是每块显卡一个：
-   - **Windows：**运行 `Strata-0.2.38-windows-x64-setup.exe`。它为你的用户安装，不需要管理员权限。
-   - **Linux：**把 `Strata-0.2.38-linux-x86_64.AppImage` 设为可执行，然后打开它。若 FUSE 不可用，
+   - **Windows：**运行 `Strata-0.2.41-windows-x64-setup.exe`。它为你的用户安装，不需要管理员权限。
+   - **Linux：**把 `Strata-0.2.41-linux-x86_64.AppImage` 设为可执行，然后打开它。若 FUSE 不可用，
      用 `--appimage-extract-and-run` 运行下载的文件。[Linux 帮助](TROUBLESHOOTING.md)。
-   - **Mac：**打开 `Strata-0.2.38-macos-arm64.dmg`，把 Strata 拖进"应用程序"，然后打开它。[Mac 帮助](MAC.md)。
+   - **Mac：**打开 `Strata-0.2.41-macos-arm64.dmg`，把 Strata 拖进"应用程序"，然后打开它。[Mac 帮助](MAC.md)。
 3. Windows 与 Linux 的安装器里面没有引擎。首次启动时应用显示适配你
    显卡的引擎及其大小和一个**下载**按钮，带进度与续传。如果你已经下载了
    引擎文件，选**我已有这个文件**，它就能离线安装。Mac 文件里面带着它那个小的
@@ -143,6 +143,16 @@ Control 组件。应用、Control 与引擎各有独立的版本号，所以它�
 此前安装存下的文件夹。用应用或 `strata models list` 显示的路径，不要用想当然的
 文件夹名。`--data-dir` 改变新下载的去向；除非加 `--move-data`，它不移动已有模型。
 见[模型发现](TERMINAL_LAUNCH.md#你已有的模型)。
+
+## 更老的 CPU
+
+预构建的 x86-64 Strata 引擎的 CPU 专家内核要求 **AVX2、FMA 与 F16C**（Intel Haswell / 第四代 Core
+2013 年或更新，AMD Excavator / Zen 2017 年或更新）。更老的 x86-64 处理器（如 Intel Ivy Bridge / Xeon
+E5 v2、Sandy Bridge 或 Nehalem）会在引擎启动时以 ISA 错误退出。
+
+在更老的 CPU 上运行是**实验性的，而且明显更慢**。如果你想在无 AVX2 的 CPU 上测试，从
+[源码检出](SOURCE_INSTALL.md)构建并传入 `STRATA_ISA_FLOOR`（例如 `STRATA_ISA_FLOOR=avx` 或
+`STRATA_ISA_FLOOR=sse41`），让 CMake 按你处理器的指令集编译 CPU 内核。
 
 ## 更多选项
 

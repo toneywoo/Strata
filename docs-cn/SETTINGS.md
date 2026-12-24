@@ -1,6 +1,6 @@
 # 引擎设置
 
-> 译自 [docs/SETTINGS.md](../docs/SETTINGS.md)｜基线 commit `dcdffb0`（2026-12-22 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
+> 译自 [docs/SETTINGS.md](../docs/SETTINGS.md)｜基线 commit `b931c30`（2026-12-24 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
 
 <!-- Generated from terminal/data/settings-register.json by tools/settings_register.py --docs. Do not edit by hand; change the register. -->
 
@@ -687,7 +687,7 @@
 | `STRATA_R9700_Q4_EXACT` | 文本 | NVIDIA 与 AMD | - |
 | `STRATA_RAM_ADAPT` | 数字 | NVIDIA 与 AMD | [DETAILS.md](../docs/DETAILS.md), [release-notes-0.2.7.md](../docs/release-notes-0.2.7.md) |
 | `STRATA_RAM_KEEP_GIB` | 数字 | NVIDIA 与 AMD | [AMD_HIP.md](AMD_HIP.md), [DETAILS.md](../docs/DETAILS.md), [UNSLOTH_Q4.md](UNSLOTH_Q4.md) |
-| `STRATA_RDNA23` | 文本 | NVIDIA 与 AMD | [AMD_HIP.md](AMD_HIP.md), [QWEN4_35B.md](QWEN4_35B.md), [README.md](../docs/bench-results/2026-12-16-rdna23-rx-6900-xt/README.md) |
+| `STRATA_RDNA23` | 文本 | NVIDIA 与 AMD | [AMD_HIP.md](AMD_HIP.md), [QWEN4_35B.md](QWEN4_35B.md), [README.md](../docs/bench-results/README.md) |
 | `STRATA_RDNA23_EXACT` | 文本 | NVIDIA 与 AMD | [AMD_HIP.md](AMD_HIP.md), [QWEN4_35B.md](QWEN4_35B.md), [README.md](../docs/bench-results/2026-12-16-rdna23-rx-6900-xt/README.md) |
 | `STRATA_RDNA23_FORCE_7900_SHARE` | 开 / 关 | NVIDIA 与 AMD | [AMD_HIP.md](AMD_HIP.md) |
 | `STRATA_RDNA23_LOOKUP` | 数字 | NVIDIA 与 AMD | [AMD_HIP.md](AMD_HIP.md) |
@@ -816,7 +816,7 @@
 | `STRATA_XTX_Q4` | 开 / 关 | NVIDIA 与 AMD | [AMD_HIP.md](AMD_HIP.md) |
 | `STRATA_ZERO_COPY_COMBINE` | 数字 | NVIDIA 与 AMD | - |
 
-## 回到更早行为的开关（308）
+## 回到更早行为的开关（311）
 
 这些行为默认开启。设置开关会回到更早的行为；register 里的备注说明哪个版本让它成为默认。
 
@@ -832,6 +832,8 @@
 | `STRATA_BATCH_GROUPS_NV_SERIAL` | 文本 | NVIDIA 与 AMD | v0.2.16 | [BATCHING.md](../docs/BATCHING.md), [release-notes-0.2.1.md](../docs/release-notes-0.2.1.md), [release-notes-0.2.7.md](../docs/release-notes-0.2.7.md) |
 | `STRATA_BATCH_MTP_SERIAL` | 开 / 关 | NVIDIA 与 AMD | v0.2.16 | [BATCHING.md](../docs/BATCHING.md) |
 | `STRATA_BMG_GGUF_DEV_I8` | 开 / 关 | Intel Arc | - | - |
+| `STRATA_BMG_GGUF_FUSED_GU` | 开 / 关 | Intel Arc | - | [INTEL.md](INTEL.md) |
+| `STRATA_BMG_GGUF_KQ_PANELS` | 开 / 关 | Intel Arc | - | [INTEL.md](INTEL.md) |
 | `STRATA_BMG_MMVF_SG16` | 开 / 关 | Intel Arc | - | - |
 | `STRATA_BW_DEEP_SPEC` | 开 / 关 | NVIDIA 与 AMD | - | - |
 | `STRATA_BW_Q4_DF2` | 文本 | NVIDIA 与 AMD | v0.2.29 | - |
@@ -1116,6 +1118,7 @@
 | `STRATA_SYCL_Q2_WORD_EXPAND` | 开 / 关 | Intel Arc | v0.2.16 | - |
 | `STRATA_SYCL_QSA_CHUNK_DOWN` | 开 / 关 | Intel Arc | v0.2.16 | [INTEL.md](INTEL.md) |
 | `STRATA_SYCL_QSA_VALUE8_K8_VEC` | 开 / 关 | Intel Arc | v0.2.16 | - |
+| `STRATA_SYCL_QWEN4_PROMPT_XMX` | 开 / 关 | Intel Arc | - | [INTEL.md](INTEL.md) |
 | `STRATA_SYCL_VMM` | 开 / 关 | Intel Arc | v0.2.30 | - |
 | `STRATA_SY_L0_V2` | 开 / 关 | Intel Arc | v0.2.28 | - |
 | `STRATA_TOPK_SAMPLE` | 数字 | NVIDIA 与 AMD | v0.2.16 | [DETAILS.md](../docs/DETAILS.md), [NVIDIA_V100.md](NVIDIA_V100.md) |

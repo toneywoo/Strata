@@ -62,3 +62,8 @@
 | main route | 主路线 | 主 `strata` 引擎路线 |
 | capability word | 能力词 | 引擎 manifest 声明的能力字，如 `strata_vision` |
 | owner | 所有者 | 项目负责人 |
+
+| model-shape engine | 模型形状引擎 | shape engine→形状引擎 的复合扩展 |
+| block reads | 块读取 | INTEL.md 新段 |
+| hidden quantization | hidden 量化 | hidden 保留英文 |
+| XMX context projections | XMX 上下文投影 | |

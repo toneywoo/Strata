@@ -1,6 +1,6 @@
 # Intel Arc 上的 Strata：SYCL 引擎
 
-> 译自 [docs/INTEL.md](../docs/INTEL.md)｜基线 commit `dcdffb0`（2026-12-22 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
+> 译自 [docs/INTEL.md](../docs/INTEL.md)｜基线 commit `b931c30`（2026-12-24 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
 
 本页面向从源码构建 Intel Arc 引擎或在容器里运行它的人，以及维护这个移植的人。已发布的
 Linux 引擎包从 [INTEL_ARC.md](INTEL_ARC.md) 开始。
@@ -43,6 +43,13 @@ GPU 分组路由、为 XMX 用一个缩放的 FP16 激活分量、把每个 down
 打包 INT8 提示词注意力收集相邻的 scale 与 value 组、并把八个 query
 头一起归一化。全部专家常驻的单槽验证可以为 INT8 注意力用向量加载。`STRATA_TOPK_OLD=1` 恢复原始默认
 打分与 Top-K 内核。`STRATA_SYCL_QSA_CHUNK_DOWN=0` 保留原始注意力读取器。
+
+仅面向 Battlemage 的 AOT 构建默认启用更快的 Qwen4-35B-A3B GGUF 提示词投影。
+设 `STRATA_SYCL_QWEN4_PROMPT_XMX=0` 恢复先前的路径。全部专家常驻、且构建中
+带 sycl-tla 头文件时，hyper-connection 混合也用块读取。
+五层因果 DFlash 2 Q4_0 包为它的 XMX 上下文投影多占用 14.06 MiB 显存。
+如果该分配失败，drafter 用原始缓冲区重试。
+
 对原生 BF16 HC 投影配标准 oneMKL 设置，至少 256 行的提示词块可以
 一起计算 up 投影与残差混合。用 `STRATA_HC_UPMIX=0` 分开操作。
 对带自动提示词缓冲的全常驻单槽会话，至少 256 行的块可以把路由与共享输出
@@ -519,6 +526,8 @@ SYCL 引擎在 Level Zero Battlemage GPU 上、请求符合条件时自动选择
 | --- | --- |
 | `STRATA_SYCL_BMG_ROUTED_EXPERTS` | 分组路由行、反量化与专家投影。可用时，TLA 内核融合 gate/up 与 SwiGLU、或直接从打包的专家权重投影。设为 `0` 使用先前的专家路径并关掉窗口。 |
 | `STRATA_SYCL_BMG_EXPERT_WINDOW` | 路由专家与 TLA 专家构建启用时，在相邻的合格块间共享压缩权重。设为 `0` 一次处理一个块、同时保留合格的分组投影。checkpoint 可以拆分窗口。设 `STRATA_TRACE=1` 记录实际块长度。 |
+| `STRATA_BMG_GGUF_FUSED_GU` | 全部 Qwen4-35B-A3B GGUF 专家常驻时，分组 INT8 路径在平均每专家达到 33 个路由行时自动为 IQ4_XS 或 Q4_K 投影融合 gate/up、SwiGLU 与 hidden 量化。设为 `0` 分开执行这些步骤。 |
+| `STRATA_BMG_GGUF_KQ_PANELS` | 全部 Qwen4-35B-A3B GGUF 专家常驻且 TLA 专家内核启用时，oneMKL 路径自动以最多 128 行的面板读取打包的 Q2_K 或 Q3_K gate/up 权重配 IQ4_XS 或 Q4_K down。设为 `0` 使用原始 oneMKL 路径。 |
 
 一次单独的未批处理运行可以选中一块 Battlemage GPU，即使其他 GPU 可见。配对遍历要求 48 个
 原生专家层、512 个专家 top-10 路由、2,560 个输入列、640 个前馈列与 8,192 token 的块计划。
