@@ -1,6 +1,6 @@
 # Intel Arc 上的 Strata：SYCL 引擎
 
-> 译自 [docs/INTEL.md](../docs/INTEL.md)｜基线 commit `b931c30`（2026-12-24 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
+> 译自 [docs/INTEL.md](../docs/INTEL.md)｜基线 commit `464a7bde`（2026-12-26 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
 
 本页面向从源码构建 Intel Arc 引擎或在容器里运行它的人，以及维护这个移植的人。已发布的
 Linux 引擎包从 [INTEL_ARC.md](INTEL_ARC.md) 开始。
@@ -518,6 +518,21 @@ token 间共享投影权重、把卷积与 Q/K 归一化融合、并把残差写
 缓存层）是 stub 并带着一条消息拒绝。sm_90 的 thread-block-cluster 采样器与 QSA top-k 没有
 SYCL 对应物。llama.cpp 配置上的图片没有接线；在 SYCL 移植上有（[图片](#arc-上的图片)）。
 
+## Qwen4-35B-A3B GGUF on Battlemage
+
+当两者都放得下一块 Battlemage GPU 时，引擎可以把整个专家缓存保持常驻并使用自有的提示词缓冲。显式的
+`--prefill-borrow` 与 `--no-prefill-borrow` 仍然可用。常驻内核组需要单独的提示词缓冲与单个请求槽。
+
+| 设置 | 效果 |
+|---|---|
+| `STRATA_SYCL_QWEN4_VERIFY=0` | 关掉常驻 Qwen4 内核组。 |
+| `STRATA_SYCL_QWEN4_EXPERTS=0` | 关掉常驻 Qwen4 专家反量化路径。 |
+| `STRATA_SYCL_QWEN4_IQ4=0` | 关掉常驻 IQ4_XS 专家特化。 |
+| `STRATA_SYCL_QWEN4_MOE_DOWN=0` | 关掉融合路由器规划、常驻 Q8_0 共享投影与有序融合合并。 |
+
+Qwen4 常驻 MoE 默认为量化一次并使用紧凑常驻计划。`STRATA_VERIFY_QDEDUP` 覆盖激活去重。设
+`STRATA_RESIDENT_PLAN_COMPACT=1` 选择无融合路由的紧凑规划器。设为 `0` 选择无融合路由的全尺寸规划器。
+
 ## Battlemage 上的路由专家 prefill
 
 SYCL 引擎在 Level Zero Battlemage GPU 上、请求符合条件时自动选择这些路径。
@@ -724,7 +739,7 @@ token 相同、logprobs 到小数点后六位相同。提示词速度不变。
 | `STRATA_IQ3S_GU_SLM` | 否 | 暂存原生 IQ3_S gate/up 激活（IQ3_S 行复用开着时不可达） |
 | `STRATA_IQ4NL_DOWN_SLM` | 否 | 暂存原生 IQ4_NL down 激活 |
 | `STRATA_EXPERT_ROW_E3` | 否 | IQ2_S / IQ3_XXS 行复用路径中的三项尾部 |
-| `STRATA_RESIDENT_PLAN_COMPACT` | 否 | 按条目数定常驻路由 work-group 的大小 |
+| `STRATA_RESIDENT_PLAN_COMPACT` | 否；Battlemage 上 Qwen4 常驻服务时为是 | 按条目数定常驻路由 work-group 的大小 |
 | `STRATA_GR_CACHED_NORM` | 否 | 在支持的布局上复用 hyper-connection 归一化输入 |
 | `STRATA_GR_REDUCE_ILP` | 否 | 在 cached-lo hyper-connection reduce 中让部分加载保持在途 |
 | `STRATA_Q6_SHAPE_GRF` | 否 | 有界 Q6_K 投影形状用大 GRF |

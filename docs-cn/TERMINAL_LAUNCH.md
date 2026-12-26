@@ -1,6 +1,6 @@
 # `strata launch`：安装设置、服务与监视
 
-> 译自 [docs/TERMINAL_LAUNCH.md](../docs/TERMINAL_LAUNCH.md)｜基线 commit `dcdffb0`（2026-12-22 随上游 main 重译）｜2026-12-12 译｜[索引与约定](INDEX.md)
+> 译自 [docs/TERMINAL_LAUNCH.md](../docs/TERMINAL_LAUNCH.md)｜基线 commit `464a7bde`（2026-12-26 随上游 main 重译）｜2026-12-12 译｜[索引与约定](INDEX.md)
 
 这一页给所有使用已安装 Terminal 的人。一条命令选模型、调优、开始服务
 并打开一个监控器。它还能连接你的编程应用。各屏幕的文本预览在
@@ -139,7 +139,7 @@ Auto 起草器策略在每次启动时重建它的选项、只保留第 1 与第
 `--set draft-conf=off` 移不掉 DFlash2 起草器需要的选项：改用 `--drafting off` 或
 `--drafting mtp`。
 
-**有模型在服务时启动。** 相同的选择不重启任何东西、打印在跑的地址。不同的选择
+**有模型在服务时启动。** 相同的选择不重启任何东西、打印在跑的地址，或者说模型仍在加载（退出码 6）。不同的选择
 （另一个上下文、图片、访问方式，或同一端口上的另一个模型）会让屏幕问一次：
 "用这些设置重启模型？进行中的回答会停止。"带 `--no-tui` 时命令拒绝、用一行点名
 在跑的模型、它的端口与设置。加 `--restart` 或先跑 `strata launch --stop`。
