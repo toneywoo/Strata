@@ -1,6 +1,6 @@
 # Linux 与 Windows 上的 Intel Arc
 
-> 译自 [docs/INTEL_ARC.md](../docs/INTEL_ARC.md)｜基线 commit `dcdffb0`（2026-12-22 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
+> 译自 [docs/INTEL_ARC.md](../docs/INTEL_ARC.md)｜基线 commit `233fe3b3`（2026-12-30 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
 
 Strata 在 Linux 上经由 SYCL（Intel oneAPI）后端在 Intel Arc 卡上运行（Windows 上 `strata-inkling` 有原生支持）。
 这一页给带 Arc A 系列（Alchemist）或 B 系列（Battlemage）卡的人。它覆盖发布版 Terminal 路线、你需要的东西、
@@ -47,9 +47,15 @@ Docker：现成的镜像是 `ghcr.io/niko1221/strata:0.2.3-sycl`，只为带 Lin
 
 ## 你需要什么
 
-- **Linux**，例如 Ubuntu 24.04，带 Intel 的 GPU 驱动：`xe` 或 `i915` 内核驱动，加上计算运行时与
+- **Linux**，例如 Ubuntu 24.04 或 26.04，带 Intel 的 GPU 驱动：`xe` 或 `i915` 内核驱动，加上计算运行时与
   Level Zero。在 Ubuntu 上：`intel-opencl-icd libze1 libze-intel-gpu1`，或遵循 Intel 的
-  [客户端 GPU 指南](https://dgpu-docs.intel.com/driver/client/overview.html)。
+  [客户端 GPU 指南](https://dgpu-docs.intel.com/driver/client/overview.html)。用 oneAPI 2026.2.1+ 构建的
+  Linux SYCL 引擎包（包括 Battlemage 的 `0.1.94`+）要装 **`libze1` 1.34 或更新**与
+  **`intel-opencl-icd`（`compute-runtime`）26.44 或更新**（`strata doctor` 检查这些版本）。较旧的
+  `libze1` 加载器（如 Debian 13 上的 1.20.6）可能在启动时以 `level_zero backend failed with error: 44` 失败；
+  当 `SYCL_UR_USE_LEVEL_ZERO_V2` 与 `UR_LOADER_USE_LEVEL_ZERO_V2` 都没设时，服务器自动把两者都设 `0`
+  重试一次（解码比 v2 适配器慢，所以仍建议升级 `libze1`）。较旧的 `compute-runtime`（如 26.35）
+  内部保留更多 VRAM，可能减少 Battlemage 上常驻服务的余量。
 - **CPU 与模型文件夹。**CPU 不需要 AVX-512。Ryzen 3000-5000 或 Intel Core 12-14 代
   就能用 AVX2 跑装不进卡的专家（在 A750 配 Ryzen 5 5600X 上测得，[INTEL.md](INTEL.md)）。这适用于
   含 `native_experts.txt` 的模型文件夹（IQ3_XXS、IQ3_S、NVFP4、Unsloth）。较旧的 Q2_0 文件夹没有这个文件，
@@ -264,9 +270,9 @@ cmake --build build-sycl-win --target strata-inkling
 与 `strata-inkling.exe`，不需要 Docker 或 WSL2。较早还有一位 Linux 测试者在带 Arc 的 WSL2 上使用过，
 不过 Linux 的 `setup_intel.py` 在 WSL2 里读不到 `/sys/class/drm`。
 
-### Windows 上的 Qwen4-35B-A3B（`strata-q4-lite`）
+### Windows 上的 Qwen4-35B-A3B（`q4_lite` 包形态）
 
-Qwen4 引擎的 Windows SYCL 包是提前编译的、没有 SPIR-V 退路，所以它只在为它构建的卡上启动。
+Qwen4-35B-A3B 的 Windows SYCL 包（统一 `strata` 二进制，取代已退役的独立 `strata-q4-lite` 可执行文件）是提前编译的、没有 SPIR-V 退路，所以它只在为它构建的卡上启动。
 0.1.78 包覆盖 `bmg-g31`（Arc Pro B70 / B65），即维护者用来测试的卡。从 0.1.79 起包也
 携带 `bmg-g21`（B580 / B570 / B50 / B60）：引擎已经在 Linux 的真实 G21 硬件上跑过 AOT `bmg-g21`（下面两行 B60），
 Windows 的启用是社区贡献的、且**尚未在 Windows 的 G21 卡上测过**——第一批 B580 报告

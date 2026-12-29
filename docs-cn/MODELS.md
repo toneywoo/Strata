@@ -1,12 +1,13 @@
 # 选哪个模型？尺寸、版本与放得下的
 
-> 译自 [docs/MODELS.md](../docs/MODELS.md)｜基线 commit `7db5058`｜2026-12-12 译｜[索引与约定](INDEX.md)
+> 译自 [docs/MODELS.md](../docs/MODELS.md)｜基线 commit `233fe3b3`（2026-12-30 随上游 main 重译）｜2026-12-12 译｜[索引与约定](INDEX.md)
 
-这一页帮你挑选模型、核对你的电脑能不能跑它。它覆盖 Qwen3.8-Flash-Next（及其变体）、
-Qwen3.6-35B-A3B、Ornith-1.5-35B-A3B、Tencent Hy4-Flash 与 Inkling-2-Mini。安装见
+这一页帮你挑选模型、核对你的电脑能不能跑它。它覆盖 Qwen4-35B-A3B、Qwen3.8-Flash-Next（及其变体）、
+Qwen3.6-35B-A3B、Ornith-1.5-35B-A3B、Tencent Hy4-Flash / Hy4.1-Flash 与 Inkling-2-Mini。安装见
 [INSTALL.md](INSTALL.md)。
 
 > **本页内容：** [快速开始](#快速开始) · [按内存挑选](#按内存挑选) ·
+> [Qwen4-35B-A3B](#qwen4-35b-a3b) ·
 > [Qwen3.8-Flash-Next](#qwen38-flash-next) ·
 > [Qwen3.6-35B-A3B](#qwen36-35b-a3b) · [Ornith-1.5-35B-A3B](#ornith-15-35b-a3b) ·
 > [Tencent Hy4-Flash](#tencent-hy4-flash) ·
@@ -53,6 +54,27 @@ Qwen3.6 只有 Unsloth 的包。这个顺序是推荐。它不说明哪个提供
 - **大型原生 MoE：** [Tencent Hy4-Flash](#tencent-hy4-flash)（64 到 128 GB 内存或统一内存，外加 SSD 上的 Engram 分片）。
 
 内存不够时，安装可以改从 SSD 读专家（[下文](#放得下吗)）。这能工作、但慢很多。
+
+<a id="qwen4-35b-a3b"></a>
+
+## Qwen4-35B-A3B
+
+[Qwen4-35B-A3B](QWEN4_35B.md) 在统一 `strata` 引擎（`q4_lite` 包形态）上跑，支持 NVIDIA（CUDA）、
+AMD（HIP）、Intel Arc（SYCL）与 Apple Silicon（Metal）。它读图片（默认 1,024 token），
+用内置 MTP 块或 DFlash2 起草。
+
+**ISTA-DASLab GSQ-RCO K 构建（推荐的 GGUF）**
+
+| 构建 | 分片 1 大小 | 整个放进显存 | 备注 |
+| --- | ---: | --- | --- |
+| **GSQ-RCO-Q3_K_XXS** | 16.43 GB | 16–20 GB+ | 最小的 K 构建 |
+| **GSQ-RCO-Q3_K** | 18.39 GB | 24 GB+ | ISTA 推荐的平衡 |
+| **GSQ-RCO-Q3_K_XL** | 20.11 GB | 24 GB+ | 更高精度的 K 构建 |
+| **GSQ-RCO-Q4_K_S** | 22.02 GB | 24–32 GB+ | ISTA 最接近原版 |
+
+Strata 还支持 ISTA-DASLab 的 `GSQ-RCO-IQ2_S`、`Q2_K_XL`、`IQ3_XXS`、`IQ3_S`、Unsloth 的完整
+`UD-*` / `Q8_0` GGUF 目录，以及 Strata 的 `.strata` 构建（`Compact`、`Balanced`、`Ultra`）。
+完整指南：[QWEN4_35B.md](QWEN4_35B.md)。
 
 <a id="the-versions"></a><a id="the-sizes"></a>
 
@@ -292,6 +314,10 @@ Engram 查找分片（`Hy4-Flash-Engram-Q8.strata`）直接从 SSD 流式读。
 | **SQ-64** | 62.0 GB | 67.6 GB | 64 GB 内存 + 8+ GB 显存 | 旗舰尺寸；更小的内存也支持 4 层 SSD 冷专家流式 |
 | **SQ-96** | 89.6 GB | 67.6 GB | 96 GB 内存或 128 GB 统一 | 更高精度、更接近完整模型 |
 | **SQ-128** | 113.7 GB | 67.6 GB | 128 GB 内存或 128 GB 统一 | 最高精度的原生构建 |
+
+**Hy4.1-Flash 直接 GGUF 构建：** Strata 也跑 Tencent Hy4.1-Flash GGUF 量化（`IQ2_CH`、`IQ2_AH`、
+`Q4_K_M`，外加 Xylolabs 的 `IQ2_M`、`IQ3_XXS`、`IQ3_S`、`IQ4_XS`），带内置 DFly2.1 起草器、
+自动 RAM×VRAM 量化推荐，以及 128K+ 显存紧张时可选的 `--kv-resident` 流式。
 
 ```sh
 strata launch --family hy4-flash --model SQ-64

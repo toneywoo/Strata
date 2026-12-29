@@ -1,6 +1,6 @@
 # `strata launch`：安装设置、服务与监视
 
-> 译自 [docs/TERMINAL_LAUNCH.md](../docs/TERMINAL_LAUNCH.md)｜基线 commit `464a7bde`（2026-12-26 随上游 main 重译）｜2026-12-12 译｜[索引与约定](INDEX.md)
+> 译自 [docs/TERMINAL_LAUNCH.md](../docs/TERMINAL_LAUNCH.md)｜基线 commit `233fe3b3`（2026-12-30 随上游 main 重译）｜2026-12-12 译｜[索引与约定](INDEX.md)
 
 这一页给所有使用已安装 Terminal 的人。一条命令选模型、调优、开始服务
 并打开一个监控器。它还能连接你的编程应用。各屏幕的文本预览在
@@ -98,6 +98,7 @@ strata launch --show-key
 | `--context SIZE` | `32k`、`64k`、`128k`、`256k` 或一个 token 数。 |
 | `--kv FORMAT` | 对话内存格式。Flash-Next 上用 `int8`（默认）、`q4_0`、`k8v4` 或 `fp16`。Qwen3.6 与 Ornith 上引擎默认 `fp32`。要 `fp8` 用 `int8` 或 `fp8`，要 `fp4` 用 `q4_0`，或用 `fp16`。 |
 | `--vision off\|on\|gpu\|cpu` | 图片读取。默认：模型与引擎能读时开。 |
+| `--vision-tokens N` | 独立读图器开启时每张图片的最大图片 token 数，例如小字用 `1024`。省略则保持读图器预算。 |
 | `--parallel N` | 同时应答的请求数，1 到 64。Inkling-2-Mini 最多跑 64；Qwen 引擎在 NVIDIA 与 AMD 卡上保留 16、别处 8（跨多卡的层拆分可以更多）；Hy4-Flash 一次一个。某个家族或卡撑不住 N 时，启动用平实的话说明（Inkling：所选上下文下槽放不进卡、或留给模型显存太少时）。默认：适配你的卡；用 DFlash2 时一次一个（引擎有的地方是 Auto 起草器）。 |
 | `--mtp on\|off` | 草稿层。`off` 省约 1 GB 显存、但更慢。默认：开。 |
 | `--drafting auto\|mtp\|dflash2\|off` | 哪个起草器往前猜。`dflash2` 只用于 Qwen3.8-Flash-Next、它的起草器下载一次（有调优起草器的模型 0.34 GB，Intel Arc 上 0.52 GB，其余 1.2 GB）。跑不起来时改用 MTP，启动会说明原因。 |

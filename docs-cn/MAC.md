@@ -1,6 +1,6 @@
 # 在 Mac 上运行 Strata（Apple Silicon，Metal）
 
-> 译自 [docs/MAC.md](../docs/MAC.md)｜基线 commit `dcdffb0`（2026-12-22 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
+> 译自 [docs/MAC.md](../docs/MAC.md)｜基线 commit `233fe3b3`（2026-12-30 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
 
 这一页给带 Apple Silicon Mac（M1 或更新）的人。Strata 在那上面用它自己的 Metal 引擎运行：
 NVIDIA 内核被 Metal 内核替换（`metal/`），宿主代码与服务器则是电脑上的那套。Intel Mac 跑不了它。
@@ -313,11 +313,12 @@ top-1 一致率 95.4% 对 95.8%，平均 KL 0.0207 对 0.0186。
 | `STRATA_METAL_PROMPT_CHUNK=N` | 提示词块大小（默认常驻 2048；流式见上文） |
 | `STRATA_METAL_MTP_Q8=0` | 草稿层的矩阵用 BF16 而不是 Q8_0 |
 | `STRATA_METAL_MTP_CHAIN=0` | 每个起草步一次 GPU 提交，而不是每轮一次 |
+| `STRATA_METAL_MTP_SKIP=0` | 计算每一条草稿提示行，而不是跳过草稿注意力窗口之外的行（默认开：跳过不可达的行，同时保留每个中途提示检查点的窗口，`#6415`） |
 | `Q4M_DECODE_PAIR=1` | 实验性 Qwen4 `.strata` 路由专家：多 token decode 窗口里，选中同一专家的两个 token 之间共享权重解包 |
 | `STRATA_METAL_FUSE=0`、`STRATA_METAL_LAZY_FOLD=0` | 关掉两个 decode 融合（token 相同，更慢） |
 | `STRATA_METAL_GDN_REUSE=1` | 实验性单序列 decode：把验证期的最终 GDN 状态保留下来，使完全被接受的窗口不需要递归重放。每层多用一个 GDN 状态缓冲 |
 | `STRATA_METAL_PROMPT_EXPERTS=v3` | 提示词专家 GEMM 用 M5 布局。在 M1 Max 上失败，所以那里关闭（默认 v2） |
-| `STRATA_METAL_STREAM=1` / `=0` | 即使包装得下也从 SSD 流式读取专家 / 绝不（默认按尺寸决定） |
+| `STRATA_METAL_STREAM=1` / `=0` | 即使包装得下也从 SSD 流式读取专家 / 绝不（默认按尺寸决定）。Qwen4 `.strata` 包两种情况都映射它的专家，读提示词与驻留时一样——低于 96 GB 的流式 Mac 上以 1024 的块读取 |
 | `STRATA_METAL_CONTIG=0` | 流式：即使有专家拷贝也读模型文件 |
 | `STRATA_METAL_ARENA_GB=N`、`STRATA_METAL_KEEP_FREE_GB=N` | 流式：arena 的尺寸，或留给 macOS 的内存 |
 | `STRATA_METAL_LEAVE_SHARE=0.4` | 流式、64 GB 或更多：设了占用上限时留给 macOS 的内存份额 |

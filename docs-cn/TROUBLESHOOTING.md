@@ -1,6 +1,6 @@
 # 故障排查
 
-> 译自 [docs/TROUBLESHOOTING.md](../docs/TROUBLESHOOTING.md)｜基线 commit `464a7bde`（2026-12-26 随上游 main 重译）｜2026-12-12 译｜[索引与约定](INDEX.md)
+> 译自 [docs/TROUBLESHOOTING.md](../docs/TROUBLESHOOTING.md)｜基线 commit `233fe3b3`（2026-12-30 随上游 main 重译）｜2026-12-12 译｜[索引与约定](INDEX.md)
 
 这一页给安装或启动失败、或回答出毛病的人。在下面找你的症状。每条给一个修法。
 从你安装时走的路线开始：[桌面应用或 Terminal](INSTALL.md)，或[源码检出](SOURCE_INSTALL.md)。
@@ -20,7 +20,7 @@ strata launch --status
 **找不到 `START-HERE.bat` 或 `SETUP.bat`。**
 打开已安装的 Strata 应用，或运行 `strata launch`。那些包装脚本在源码仓库里、不是应用的
 启动路径。全新桌面安装请下载适配你系统的单一安装器
-（`Strata-0.2.44-windows-x64-setup.exe`、`Strata-0.2.44-linux-x86_64.AppImage` 或 `Strata-0.2.44-macos-arm64.dmg`），
+（`Strata-0.2.45-windows-x64-setup.exe`、`Strata-0.2.45-linux-x86_64.AppImage` 或 `Strata-0.2.45-macos-arm64.dmg`），
 不是 `strata-engine-…` 压缩包。
 
 **找不到 `strata`。**
@@ -80,6 +80,17 @@ Strata 拖到"应用程序"再打开；第一次 macOS 问"你确定要打开它
 把下载的文件设为可执行。它可能需要 FUSE 2（Ubuntu 22.04 上是 `libfuse2`，更新的
 Ubuntu 上是 `libfuse2t64`；包名因发行版而异）。没有 FUSE 就用 `--appimage-extract-and-run`
 运行文件。要崩溃日志就带 `--save-logs` 运行；见[日志与缺陷报告](#日志与缺陷报告)。
+
+**桌面应用窗口慢、空白或显示视觉伪影（Linux NVIDIA 或 Windows WebView2）。**
+打开**设置 → 通用 → 窗口绘制**，在**自动**、**显卡**与**处理器**之间切换，然后重启 Strata：
+- **Linux（NVIDIA / Wayland / X11）：** 加载了 NVIDIA 驱动时，自动用处理器绘制，以避免空白的
+  WebKitGTK 窗口。如果你的系统有更新的 WebKitGTK 与 NVIDIA 驱动、硬件绘制工作正常，
+  切到**显卡**可获得流畅的打字与滚动。显卡窗口在启动后不久崩溃时，Strata 用**处理器**
+  绘制自动重试一次并保存该回退。在环境里设 `WEBKIT_DISABLE_DMABUF_RENDERER=0`（强制显卡）
+  或 `WEBKIT_DISABLE_DMABUF_RENDERER=1`（强制处理器）总会覆盖保存的设置。你也可以用
+  `--browser`（或 `STRATA_UI=browser`）启动，用你的常规浏览器代替桌面窗口。
+- **Windows：** 窗口显示渲染故障（如 WebView2 里的红点或空白帧）时选**处理器**，
+  下次启动会给 WebView2 传 `--disable-gpu`。
 
 **核对装了什么：`strata doctor`。**
 它是已安装引擎部件的只读检查（什么都不改）：一个保存的模型需要哪些引擎与辅助文件、
@@ -307,6 +318,16 @@ CUDA 13.2.0 与 13.2.1 的编译器（nvcc 13.2.51）为 sm_120 错编了引擎�
 `STRATA_NVCC=<它的 nvcc 路径>`）；安装为这样的卡找到 13.2.0 或 13.2.1 时会警告、
 装了更旧的 13.x 时取旧的。
 
+**卡故障后 NVIDIA 内核日志出现 `NVRM: Xid` 错误或 `no CUDA-capable device is detected`（#8817、#9562）。**
+卡在中途加载或中途回答时停下，检查 `dmesg | grep -i xid`（Linux）或 Windows 事件查看器。
+常见的 NVIDIA Xid 码指向硬件、链路或固件事件，而不是损坏的模型文件：
+
+| Xid 码 | 含义 | 先检查什么 |
+| --- | --- | --- |
+| **79** | GPU 掉出 PCIe 总线 | 供电、转接卡/x4 插槽或时钟/功率尖峰。试限功率（`nvidia-smi -pl`）到约 70-80% 并锁定图形时钟（`nvidia-smi -lgc 210,1400`），或重插卡/线缆。 |
+| **62、119、120、175** | GPU GSP / 内部控制器的固件故障或超时 | 更新或更换 NVIDIA 驱动（如 Studio 与 Game Ready 之间）、锁定显存时钟（`nvidia-smi --lock-memory-clocks`），或试 `--adapt-async 0`。 |
+| **154** | 需要 GPU 恢复动作（需要节点 / GPU 重置） | 重启电脑（服务器重启在 OS 重置 GPU 之前无法恢复卡；CUDA 报告 `no CUDA-capable device is detected` 时 Strata 停止重试）。 |
+
 ## AMD 卡
 
 **Linux 上 "No AMD GPU found (the amdgpu driver's KFD topology is empty)"。**
@@ -365,8 +386,10 @@ Strata 0.1.39 及更新在日志里说 "the GPU stopped responding"。它在 gfx
 **AMD（Linux）上 "verify: timed out at layer N" 或 "no progress for 60 s"，多伴随
 `--mmap-experts`。**
 两份报告用服务器 JSON `env` 块里的 `"GPU_PINNED_MIN_XFER_SIZE": "1048576"`（RX 6800）
-或 `"HSA_USERPTR_FOR_PAGED_MEM": "0"`（两块 R9700）加一次重启修好了。实验性，
-各一台机器；systemd unit 上用 `MemoryMax`、不用 `MemoryHigh`。细节：
+或把 `"HSA_USERPTR_FOR_PAGED_MEM": "0"` 与 `"HSA_SVM_FOR_PAGED_MEM": "0"` 配对（两块 R9700；
+ROCm 10.2+ 上总是两个都设——只设 `HSA_USERPTR_FOR_PAGED_MEM=0` 可能经 SVM 交付过期的
+H2D 副本，#5949）加一次重启修好了。实验性，各一台机器；systemd unit 上用 `MemoryMax`、
+不用 `MemoryHigh`。细节：
 [AMD_HIP.md](AMD_HIP.md#linux内核回收主机内存时验证超时)。
 
 ## 源码检出问题

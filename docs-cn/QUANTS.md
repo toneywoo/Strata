@@ -1,12 +1,12 @@
 # Unsloth 的 K-quant 与 Q8_0：格式、内核与质量
 
-> 译自 [docs/QUANTS.md](../docs/QUANTS.md)｜基线 commit `7db5058`｜2026-12-13 译｜[索引与约定](INDEX.md)
+> 译自 [docs/QUANTS.md](../docs/QUANTS.md)｜基线 commit `233fe3b3`（2026-12-30 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
 
-本页覆盖该模型的 Unsloth 文件（[unsloth/Qwen3.8-Flash-Next-GGUF](https://huggingface.co/unsloth/Qwen3.8-Flash-Next-GGUF)，
+本页覆盖 Qwen3.8-Flash-Next 的 Unsloth 文件（[unsloth/Qwen3.8-Flash-Next-GGUF](https://huggingface.co/unsloth/Qwen3.8-Flash-Next-GGUF)，
 revision `38bb39e`；仓库头部 `766911a` 有逐字节相同的文件）：每个文件在每层存什么、
 Strata 的哪些内核在哪种硬件上运行那些格式，以及每个文件离 Q8_0 参考有多近。setup 与逐文件
 细节：[UD-Q4_K_XL](UNSLOTH_Q4.md)、[UD-Q6_K_XL](UNSLOTH_Q6.md)、
-[MODELS.md](MODELS.md)。
+[MODELS.md](MODELS.md)。**Qwen4-35B-A3B** GGUF 构建——包括 ISTA-DASLab 的 GSQ-RCO K 构建（`Q3_K_XXS`、`Q3_K`、`Q3_K_XL`、`Q4_K_S`）与 Unsloth 的完整 `UD-*` / `Q8_0` 目录——见 [QWEN4_35B.md](QWEN4_35B.md)。
 
 ## 每个文件存什么
 

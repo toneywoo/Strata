@@ -1,6 +1,6 @@
 # 3x Tesla V100 上的 Qwen4-35B-A3B（q4_lite）
 
-> 译自 [docs/QWEN4_35B.md](../docs/QWEN4_35B.md)｜基线 commit `dcdffb0`（2026-12-22 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
+> 译自 [docs/QWEN4_35B.md](../docs/QWEN4_35B.md)｜基线 commit `233fe3b3`（2026-12-30 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
 
 Qwen4-35B-A3B 是 `qwen4exp` 架构上 `q4_lite` 形状的第一个公开模型。引擎有这个形状
 （`-DSTRATA_GEOMETRY=q4_lite`）；已发布的 GGUF 需要先做三个转换。本页是在 3x
@@ -96,12 +96,12 @@ Q8_0/Q5_K/Q4_K/IQ4_XS 字节不重新量化。PLE/engram 表（`per_layer_token_
 
 原始报告：[2026-12-03-qwen4-35b-a3b-3x-v100](../docs/bench-results/2026-12-03-qwen4-35b-a3b-3x-v100/README.md)。
 
-## 5. 还没有的
+## 5. 草稿与 KV 格式
 
-- **MTP 草稿。**已发布的 `MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf` sidecar 是一个 41 块的
-  `qwen4exp` 文件，它的块使用 `nextn.hc_head_down/up/norm`；当前的运行时（`core/mtp.cpp`）
-  是 Flash-Next 的 `fc_*` 布局。引擎没有它也能运行（`--spec 2` 仍给出查找草稿；上面探针中
-  每次检查接受 2-5 个草稿）。
+- **MTP 与 DFlash2 草稿。**模型内置的 MTP 块（`blk.40` / `MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf`）与
+  `RadixArk/Qwen4-35B-A3B-Dflash2` drafter 都在统一 `strata` 引擎上原生支持，支持 NVIDIA（CUDA）、
+  AMD（HIP）、Intel Arc（SYCL）与 Apple Silicon（Metal）。查找草稿（宽构建上 `--lookup-max-t 12`）
+  与草稿模型并行运行、或没有草稿模型时运行。
 - **KV 格式。**`--kv fp16|int8|fp8|k8v4|q4_0`。只有 10 个全注意力层有缓存（2 个 KV 头 x
   256），所以缓存很小：每 token fp16 20,480 B、int8 与 fp8 10,560 B（每 64 个值一个 fp16
   缩放）、k8v4 8,160 B（int8 K、旋转的 4-bit V）、q4_0 5,760 B；32K token 时
@@ -429,6 +429,19 @@ AMD（`hip`）、Mac（`metal`）与前 Turing 的 NVIDIA（`sm_70` V100）在 U
 键都不存在时钉住的 Flash-Next 流程逐字节相同。`"tap": "block-input"` 给引擎加上
 `--draft-tap block-input`。
 
+要在已安装的那个旁边试一个兼容的 Qwen4 草稿 checkpoint，保留原包、另写一个文件。例如，
+从 `terminal/` 用与该 checkpoint 匹配的 config 与权重：
+
+```sh
+python tools/dflash2_pack.py model.safetensors config.json agent.pack --q4_0 --q4_0-selector
+```
+
+在 Qwen4 运行配置里设 `"drafting": "dflash2"` 与
+`"dflash2": {"pack": "/absolute/path/to/agent.pack", "family": "qwen4", "tap": "block-input"}`。
+这个 tap 只用于在 block 输入上训练的 checkpoint。把 checkpoint 的 revision 与校验和随包保留。
+打包器从几何推断它的来源标签，所以仅凭那个标签不能识别微调。经配置切换之前，从 `user_args`
+里移除任何显式的 `--draft-model` 覆盖。重启模型，并确认引擎日志在启动命令里恰好一次显示新路径。
+
 **引擎里的 tap。**钉住的 Flash-Next 包读取每个目标层已完成的输出、在 hyper-connection 流上
 平均（`df2_tap_gr`）。Qwen4/RadixArk checkpoint（以及 SGLang 的 DFLASH taps）训练时用的是
 *下一*层的输入：在 hyper-connection 混合与每流 GemmaRMSNorm 之后、紧挨注意力之前，形状
@@ -448,21 +461,25 @@ Qwen4 DFlash2 用 `block-input`（捕获层 `target + 1` 的 post-HC-mix 块输�
 窗口持有 8 行：16 槽时每行都是一个槽的 token，没有剩下的东西可用来草稿——这就是为什么
 `--batch-mtp` 在那里读起来结果相同。
 
-## 14. ISTA-DAS 的 GSQ-RCO 文件（IQ2_S、IQ3_XXS、IQ3_S、Q2_K_XL）
+## 14. ISTA-DAS 的 GSQ-RCO 文件（IQ2_S、Q2_K_XL、IQ3_XXS、IQ3_S，以及 K 构建 Q3_K_XXS、Q3_K、Q3_K_XL、Q4_K_S）
 
 [ISTA-DASLab](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF) 的
 Qwen4-35B-A3B GSQ-RCO GGUF（Apache-2.0、IST Austria）是普通 GGUF、给每个张量它自己的类型：
 GSQ 量化每个张量，RCO 在大小预算下按张量挑类型。文件用 GSQ
 （[arXiv:2604.18556](https://arxiv.org/abs/2604.18556)）与 RCO
 （[arXiv:2605.00649](https://arxiv.org/abs/2605.00649)）制作；模型卡要求用户引用两者。
-Strata 在 NVIDIA（CUDA）、AMD（HIP）与 Intel Arc（SYCL）上提供全部四个尺寸。IQ2_S、IQ3_XXS 与 IQ3_S 已在 NVIDIA 与 AMD 上硬件核验；Q2_K_XL 由一位用户在 CUDA 上硬件跑过（RTX 5070 Ti、Blackwell sm_120、引擎 0.1.79）——它的路由类型与 IQ1_S 的 gate/up 及 IQ2 的 down 由同一批源文件覆盖——AMD 上还没有跑过：
+Strata 在 NVIDIA（CUDA）、AMD（HIP）、Intel Arc（SYCL）与 Apple Silicon（Metal）上提供全部**八个**尺寸——四个 IQ/Q2 尺寸加上四个更高品质的 **K 构建**（`Q3_K_XXS`、`Q3_K`、`Q3_K_XL`、`Q4_K_S`）：
 
-| 文件 | bpw | 大小 | 路由 gate/up 类型（40 层） | 路由 down 类型（40 层） |
-| --- | ---: | ---: | --- | --- |
-| `Qwen4-35B-A3B-GSQ-RCO-IQ2_S-00001-of-00002.gguf` | 2.75 | 13.39 GB | IQ1_S 3, IQ1_M 3, IQ2_XXS 15, IQ2_XS 9, IQ2_S 3, IQ3_S 7 | IQ2_XXS 3, IQ2_XS 10, IQ2_S 9, IQ3_XXS 2, IQ3_S 16 |
-| `Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf` | 3.25 | 15.54 GB | IQ1_M 1, IQ2_XXS 5, IQ2_XS 4, IQ2_S 9, IQ3_XXS 3, IQ3_S 18 | IQ2_XXS 1, IQ2_XS 1, IQ2_S 4, IQ3_XXS 4, IQ3_S 30 |
-| `Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf` | 3.50 | 16.61 GB | IQ1_M 1, IQ2_XXS 2, IQ2_XS 1, IQ2_S 2, IQ3_XXS 7, IQ3_S 27 | IQ2_S 1, IQ3_XXS 2, IQ3_S 37 |
-| `Qwen4-35B-A3B-GSQ-RCO-Q2_K_XL-00001-of-00002.gguf` | 3.00 | 14.46 GB | IQ1_S 1, IQ2_XXS 9, IQ2_XS 8, IQ2_S 11, IQ3_S 10, IQ3_XXS 1, Q4_K 1 | IQ3_S 24, IQ2_XXS 3, IQ2_S 6, IQ3_XXS 3, IQ1_S 1, IQ2_XS 3, Q4_K 1 |
+| 文件 | bpw | 大小 | 备注 / 路由量化家族 |
+| --- | ---: | ---: | --- |
+| `Qwen4-35B-A3B-GSQ-RCO-IQ2_S-00001-of-00002.gguf` | 2.75 | 13.39 GB | IQ1_S/IQ1_M/IQ2/IQ3_S 混合 |
+| `Qwen4-35B-A3B-GSQ-RCO-Q2_K_XL-00001-of-00002.gguf` | 3.00 | 14.46 GB | IQ1_S/IQ2/IQ3_S/Q4_K 混合 |
+| `Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf` | 3.25 | 15.54 GB | IQ2/IQ3_XXS/IQ3_S 混合（16 GB 放得下） |
+| `Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf` | 3.50 | 16.61 GB | IQ3_XXS/IQ3_S 为主 |
+| `Qwen4-35B-A3B-GSQ-RCO-Q3_K_XXS-00001-of-00002.gguf` | 3.45 | 16.43 GB | K-quant 构建（Q2_0/Q2_K/Q3_K/IQ4_XS）、Q8_0 注意力 |
+| `Qwen4-35B-A3B-GSQ-RCO-Q3_K-00001-of-00002.gguf` | 3.87 | 18.39 GB | K-quant 构建（Q2_K/Q3_K/IQ4_XS）、ISTA 推荐的平衡 |
+| `Qwen4-35B-A3B-GSQ-RCO-Q3_K_XL-00001-of-00002.gguf` | 4.24 | 20.11 GB | K-quant 构建（Q3_K/IQ4_XS/Q4_K）、24 GB 放得下 |
+| `Qwen4-35B-A3B-GSQ-RCO-Q4_K_S-00001-of-00002.gguf` | 4.65 | 22.02 GB | K-quant 构建（IQ4_XS/Q4_K）、ISTA 最接近原版 |
 
 gate 与 up 在一层中总是共享一个类型。注意力与共享专家张量是 IQ4_XS / Q4_K / Q5_K / Q6_K /
 Q8_0，token 嵌入是 BF16。文件的"第二分片"是 n-gram 表，模型卡把它一次存在 `ngram/`
@@ -626,3 +643,20 @@ Strata 用它现有的 Unsloth 词表。IQ2_XXS、IQ2_XS 与 IQ3_S 用 IQ4_NL，
 被检查过的输入。两种模式都不动解码。
 
 SYCL GGUF 调优见 [Battlemage 上的 Qwen4-35B-A3B GGUF](INTEL.md#qwen4-35b-a3b-gguf-on-battlemage)。
+
+## 18. 可选的 AMD Ryzen X3D CCD 钉住（混合 CPU/GPU 卸载、`#9433`）
+
+在双 CCD 的 AMD Ryzen X3D CPU 上（如 Ryzen 9 7950X3D / 9950X3D），只有一个 CCD 带着 3D V-Cache L3 堆叠，
+跨 CCD 的 Infinity Fabric 流量在 CPU 上跑溢出 MoE 专家时增加延迟。把 Strata 的服务器/引擎进程钉到
+3D V-Cache CCD（通常是 CCD0，逻辑 CPU `0-7` / 物理核 `0-7`，视 SMT 而定）是可选的用户侧调优步骤，
+能在不改变输出的情况下改善混合 CPU 未命中解码吞吐：
+
+- **Linux（`taskset` / `numactl`）：** 运行 `taskset -c 0-7 strata serve ...`（或
+  `numactl --physcpubind=0-7 strata serve ...`——用 `lscpu -e=CPU,CORE,L3` 查看缓存拓扑，
+  确认哪些核心共享更大的 96 MB L3 缓存）。
+- **Windows（`start /affinity`）：** 把 Strata 钉到前 8 个物理核启动（CCD0，例如 8 线程用
+  `start /affinity 0x00FF ...`、CCD0 上 16 逻辑线程用 `0xFFFF`；用任务管理器 / `coreinfo`
+  验证哪些逻辑处理器属于 3D V-Cache CCD）。
+
+Strata 默认不动 OS 的 CPU 调度，所以单 CCD 与非 X3D 系统不受影响；只在双 CCD X3D 系统上
+跑混合 GPU+RAM 卸载时才用 CCD 钉住。

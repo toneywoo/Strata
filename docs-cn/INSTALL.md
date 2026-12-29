@@ -1,15 +1,15 @@
 # 安装 Strata
 
-> 译自 [docs/INSTALL.md](../docs/INSTALL.md)｜基线 commit `464a7bde`（2026-12-26 随上游 main 重译）｜2026-12-12 译｜[索引与约定](INDEX.md)
+> 译自 [docs/INSTALL.md](../docs/INSTALL.md)｜基线 commit `233fe3b3`（2026-12-30 随上游 main 重译）｜2026-12-12 译｜[索引与约定](INDEX.md)
 
-这一页给所有安装或更新 Strata（0.2.44 版）的人。要图形界面就用**桌面应用**，要 `strata launch`
+这一页给所有安装或更新 Strata（0.2.45 版）的人。要图形界面就用**桌面应用**，要 `strata launch`
 与编程工具就用 **Terminal**。两者都用发布的引擎包。普通安装不需要源码检出或启动用的 `.bat` 文件。
 
 ## 快速开始
 
 | 我想要 | 这样做 |
 | --- | --- |
-| 一个能聊天的窗口 | 从[最新发布](https://github.com/Niko1221/Strata/releases/latest)下载安装器（[步骤](#应用)） |
+| 一个能聊天的窗口 | Windows 上运行 `winget install Niko1221.Strata`，或从[最新发布](https://github.com/Niko1221/Strata/releases/latest)下载安装器（[步骤](#应用)） |
 | 终端、或我的编程工具 | 运行一行安装命令，然后 `strata launch`（[步骤](#terminal)） |
 
 [需求](#你需要什么) · [桌面应用](#应用) · [Terminal](#terminal) ·
@@ -36,12 +36,23 @@
 
 ## 应用
 
+**Windows（WinGet——推荐）：**
+
+```powershell
+winget install Niko1221.Strata
+```
+
+WinGet 对照微软软件包仓库校验安装器的 SHA-256 哈希，安装 Strata 时没有浏览器 SmartScreen 提示。
+之后用 `winget upgrade Niko1221.Strata` 或在应用内更新。
+
+**直接安装器（Windows、Linux、Mac）：**
+
 1. 打开[最新发布](https://github.com/Niko1221/Strata/releases/latest)。
 2. 下载适配你系统的单一安装器。每个系统一个，不是每块显卡一个：
-   - **Windows：**运行 `Strata-0.2.44-windows-x64-setup.exe`。它为你的用户安装，不需要管理员权限。
-   - **Linux：**把 `Strata-0.2.44-linux-x86_64.AppImage` 设为可执行，然后打开它。若 FUSE 不可用，
+   - **Windows：**运行 `Strata-0.2.45-windows-x64-setup.exe`。它为你的用户安装，不需要管理员权限。
+   - **Linux：**把 `Strata-0.2.45-linux-x86_64.AppImage` 设为可执行，然后打开它。若 FUSE 不可用，
      用 `--appimage-extract-and-run` 运行下载的文件。[Linux 帮助](TROUBLESHOOTING.md)。
-   - **Mac：**打开 `Strata-0.2.44-macos-arm64.dmg`，把 Strata 拖进"应用程序"，然后打开它。[Mac 帮助](MAC.md)。
+   - **Mac：**打开 `Strata-0.2.45-macos-arm64.dmg`，把 Strata 拖进"应用程序"，然后打开它。[Mac 帮助](MAC.md)。
 3. Windows 与 Linux 的安装器里面没有引擎。首次启动时应用显示适配你
    显卡的引擎及其大小和一个**下载**按钮，带进度与续传。如果你已经下载了
    引擎文件，选**我已有这个文件**，它就能离线安装。Mac 文件里面带着它那个小的
@@ -106,7 +117,8 @@ strata launch --stop
 
 ## 更新
 
-**桌面应用：**打开设置找到更新控件，检查更新，使用它提供的应用或引擎更新。
+**桌面应用：**打开设置找到更新控件，检查更新，使用它提供的应用或引擎更新
+（Windows 上用 WinGet 的话，也可以运行 `winget upgrade Niko1221.Strata`）。
 替换引擎前先卸载在跑的模型。你的模型文件与设置会保留。
 
 **Terminal：**

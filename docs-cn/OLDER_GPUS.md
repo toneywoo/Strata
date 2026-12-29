@@ -1,6 +1,6 @@
 # 较旧的 GPU（实验性）
 
-> 译自 [docs/OLDER_GPUS.md](../docs/OLDER_GPUS.md)｜基线 commit `dcdffb0`（2026-12-22 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
+> 译自 [docs/OLDER_GPUS.md](../docs/OLDER_GPUS.md)｜基线 commit `233fe3b3`（2026-12-30 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
 
 这一页给带比 RTX 20 系列更旧的 NVIDIA 卡、较旧 AMD 卡，或想调优的 Turing 卡的人。
 常规安装请用适配你硬件的应用安装器或 [Terminal](INSTALL.md#terminal)。Pascal 与 Volta 用
@@ -27,7 +27,7 @@ P100，并在它上面测试。其余每条路径都经过编译检查与单元�
 | Tesla P100 | 6.0 | CUDA 12 引擎 | `__dp4a` 被模拟（逐位精确）；BF16 投影走 fp32；七个调度开关默认开启（[见下](#tesla-p100-sm_60)）；选择性开启的 `STRATA_Q8_SM60=1`（[见下](#pascal-gp100q8_0-decode-内核选择性开启)） |
 | Tesla P40 / P4、GTX 10 系列 | 6.1 | CUDA 12 引擎 | BF16 投影走 fp32（那里 cuBLAS 没有 BF16 GEMM）；稠密权重由宽内核反量化；专家模式 8 与它自己的交错 matvec 表；选择性开启的 `STRATA_DENSE_F32=1`（[见下](#tesla-p40-sm_61测到了什么改了什么)） |
 | Tesla V100、Titan V | 7.0 | CUDA 12 引擎 | BF16 投影在 FP16 张量核心上；提示词注意力在 `mma.m8n8k4` 上；一个更精简的注意力内核。见 [NVIDIA_V100.md](NVIDIA_V100.md) |
-| RTX 20（Turing） | 7.5 | **受支持**，现成引擎 | 选择性开启的 `STRATA_BF16_TC=1` 让 BF16 投影跑在 FP16 张量核心上 |
+| RTX 20（Turing） | 7.5 | **受支持**，现成引擎 | 每块可见 NVIDIA 卡都是 RTX 20 时 `STRATA_BF16_TC=1` 默认开（`STRATA_BF16_TC=0` 或 `STRATA_SM75_PERF=0` 恢复 cuBLAS BF16 路径） |
 
 一张卡需要足够的显存才有用。与所有卡一样，建议 12 GB 或更多。2 GB 的 GT 1030 也是计算能力 6.1，
 但装不下模型的任何部分。
@@ -126,9 +126,10 @@ glibc 2.43 上用 12.8（[TROUBLESHOOTING.md](TROUBLESHOOTING.md)）。在 GCC 1
 那个构建：Volta 提示词注意力、#540 注意力内核（sm_75 以下使用）与 Pascal BF16 路径。
 现成的 CUDA 13 引擎没有其中任何一样，所以它的内核与输出不变。
 
-BF16 投影的 FP16 路径在每个构建里，但默认只在 sm_75 以下运行。RTX 20 机主可以用
-`STRATA_BF16_TC=1` 试它（V100 上 `=0` 关掉）。它与 cuBLAS 的 BF16 内核不逐位相同，因为 FP16 张量核心的
-求和舍入不同。
+BF16 投影的 FP16 路径在每个构建里。它默认在 sm_75 以下运行，自 v0.2.37 起在每块可见 NVIDIA 卡
+都是 RTX 20 的电脑上也运行（sm_75；混合世代配置除外）。设 `STRATA_BF16_TC=0`（或 `STRATA_SM75_PERF=0`
+关掉整个 Turing 预设）回到 cuBLAS 的 BF16 内核，或设 `STRATA_BF16_TC=1` 在混合卡配置里启用它。
+它与 cuBLAS 的 BF16 内核不逐位相同，因为 FP16 张量核心的求和舍入不同。
 
 ### 按卡的开关
 
@@ -140,7 +141,7 @@ BF16 投影的 FP16 路径在每个构建里，但默认只在 sm_75 以下运�
 | `STRATA_DEQUANT_WIDE=0` | sm_61 | 开 | 回到旧的反量化。 |
 | `STRATA_SM61_TABLE=0` | sm_61 | 开 | 回到 CUDA 专家布局与 `native_mmvq`。 |
 | `STRATA_DENSE_F32=1` | Pascal | 关 | 大稠密 GEMM 用 `cublasSgemm`。 |
-| `STRATA_BF16_TC=0\|1` | sm_7x | sm_75 以下开 | BF16 投影在 FP16 张量核心上。 |
+| `STRATA_BF16_TC=0\|1` | sm_7x | sm_75 以下开，全 RTX 20 电脑上也开（`STRATA_SM75_PERF=0` 关掉 RTX 20 预设） | BF16 投影在 FP16 张量核心上（`=0` 恢复 cuBLAS BF16）。 |
 | `STRATA_PROMPT_ATTN_OLD=1` | Volta | 关 | 提示词用 decode 内核而不是 Volta 内核。 |
 | `STRATA_ATTN_PRE75=0` | sm_70、gfx103x | 开 | 关掉 #540 注意力内核。`=1` 为另一块 wave32 AMD 卡打开它。 |
 
@@ -277,8 +278,9 @@ GEMM 路线是选择性开启的，因为它的相等性是 cuBLAS 构建的属�
 Turing（sm_75）有 FP16 张量核心，但没有原生 BF16 或 TF32 张量核心。三个现成的、选择性开启的开关值得
 在你自己的负载上比较：
 
-- `STRATA_BF16_TC=1` 把 BF16 投影操作数转为 FP16，用 FP16 张量核心配 FP32 累加。sm_75 上默认
-  为关；`=0` 恢复 cuBLAS BF16 路径。超出 FP16 范围的值钳制到 +-65504，不同顺序的求和可能
+- `STRATA_BF16_TC=1` 把 BF16 投影操作数转为 FP16，用 FP16 张量核心配 FP32 累加。自 v0.2.37 起，
+  每块可见 NVIDIA 卡都是 RTX 20 时它默认开（混合世代配置里仍为关）；`STRATA_BF16_TC=0` 或
+  `STRATA_SM75_PERF=0` 恢复 cuBLAS BF16 路径。超出 FP16 范围的值钳制到 +-65504，不同顺序的求和可能
   舍入不同。
 - `STRATA_SELECT_SIMT=1` 在 sm_80 之前的 CUDA 路径上用 tiled FP32 QSA 块打分器而不是 warp 打分器。`=0` 保留
   warp 打分器。它不启用 TF32，求和顺序也不同。

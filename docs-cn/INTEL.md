@@ -1,6 +1,6 @@
 # Intel Arc 上的 Strata：SYCL 引擎
 
-> 译自 [docs/INTEL.md](../docs/INTEL.md)｜基线 commit `464a7bde`（2026-12-26 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
+> 译自 [docs/INTEL.md](../docs/INTEL.md)｜基线 commit `233fe3b3`（2026-12-30 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
 
 本页面向从源码构建 Intel Arc 引擎或在容器里运行它的人，以及维护这个移植的人。已发布的
 Linux 引擎包从 [INTEL_ARC.md](INTEL_ARC.md) 开始。
@@ -352,6 +352,7 @@ Alchemist 卡（A750、A770 等）没有 FP64 硬件，且 A750 跑在 `i915` �
   不带模拟键跑在 12.0 tok/s、带它们 9.8（4 个交错对的中位数）。
 - **提示词 GDN 递推**在 Alchemist 上跑一个子组内核（变体 6、`STRATA_GDN_XE`）：那里默认开、
   `=0` 关、`=1` 在任何带 16 lane 子组的 Intel GPU 上开。Battlemage 上它保持关（-3.5%）。
+  `STRATA_A770_GDN16=1` 让 Alchemist q4_lite 选入 register-QK 对递推（变体 8）与只读 GDN norm 解码路径；两者默认都关。
 - **分组 XMX 专家启动**（`STRATA_PF_XMX=2`）是 Alchemist 上的默认：提示词路径在 XMX 单元上
   以一次融合启动解码并乘一组专家。`=0` 关掉；`=1` 先反量化、每个乘积跑一次分组 GEMM。
   Battlemage 保留较早的路径（相同内核在那里慢 7-11%）。

@@ -1,6 +1,6 @@
 # AMD Radeon：HIP 后端
 
-> 译自 [docs/AMD_HIP.md](../docs/AMD_HIP.md)｜基线 commit `464a7bde`（2026-12-26 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
+> 译自 [docs/AMD_HIP.md](../docs/AMD_HIP.md)｜基线 commit `233fe3b3`（2026-12-30 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
 
 Strata 通过 HIP 后端在 AMD Radeon 卡上运行，是与 NVIDIA 上相同的引擎为 AMD 编译。本页面向拥有 RX 6000、7000 或
 9000 卡或一块 Radeon AI PRO R9700 的人，以及任何从源码构建引擎的人。Ryzen AI Max "Strix Halo" APU 有自己的
@@ -48,7 +48,7 @@ Strix Point（890M / 880M，gfx1150）与 Krackan（860M / 840M，gfx1152）是 
 ## 现成的包
 
 Terminal 一行安装与 `strata update` 挑选 GPU 代码覆盖这张卡的包。应用安装器
-（`Strata-0.2.44-windows-x64-setup.exe`、`Strata-0.2.44-linux-x86_64.AppImage`）里面没有引擎：应用首次启动时
+（`Strata-0.2.45-windows-x64-setup.exe`、`Strata-0.2.45-linux-x86_64.AppImage`）里面没有引擎：应用首次启动时
 为这张卡下载匹配的包。你也可以在设置里按 **Update engine**（或运行 `strata update`）。
 
 | 包（variant） | OS | 里面的 GPU 代码 | ROCm |
@@ -127,7 +127,7 @@ Monitor 从 Linux sysfs 显示卡的负载、显存、温度与功率。
 ## Windows
 
 安装[应用](INSTALL.md)（来自 [release 页面](https://github.com/Niko1221/Strata/releases/latest)的
-`Strata-0.2.44-windows-x64-setup.exe`；它为卡下载引擎），或安装 [Terminal](INSTALL.md#terminal) 并运行
+`Strata-0.2.45-windows-x64-setup.exe`；它为卡下载引擎），或安装 [Terminal](INSTALL.md#terminal) 并运行
 `strata launch`。你需要 Windows 10 或 11（64 位）、一张受支持的卡与当前的 AMD 驱动。无需 ROCm 或 HIP SDK、
 无需编译器、无需管理员权限。`START-HERE.bat --backend hip` 是给开发者的源码检出选项，不是启动发布应用的
 方式。
@@ -139,7 +139,7 @@ Monitor 从 Linux sysfs 显示卡的负载、显存、温度与功率。
   再找 System32，而一些 AMD 驱动在 System32 里装的 `amdhip64_7.dll` 会让捆绑的库崩溃。引擎日志指名它加载的
   运行时（`strata generate: HIP runtime ...`）。
 - **模型下载之前，**设置运行 `engine\strata-device.exe --list-devices`。如果 HIP 运行时看不到卡，设置停止并
-  指向驱动。有集成 Radeon 时，独显是 HIP device 1 而不是 0；`--gpu N` 与配置的 `"gpu"` 是 HIP 编号。
+  指向驱动。在 Ryzen 集成显卡旁边，独显 Radeon 卡可以是 HIP device 0 或 1；设置自动从 `strata-device` 记录 `hip_ordinal`，`--gpu N` / 配置的 `"gpu"` 映射到它。
 - **多张卡：**用应用的卡选择器或 `strata launch --gpu 0,1`。[MULTI_GPU.md](MULTI_GPU.md) 列出测量过的组合。
   测过的 Linux 组合不验证 Windows 上的同样组合。
 - **显存预算：**Windows 上的 `hipMemGetInfo` 不减去桌面与其他程序持有的部分。引擎把空闲数字调低，减去
@@ -287,7 +287,7 @@ swap 或停顿，就调高。ROCm 更新后重新检查。
 
 | 开关 | 默认 | 效果 |
 | --- | --- | --- |
-| `STRATA_SH_STREAM=1` | HIP 上关，gfx1151 表除外 | 共享专家在自己的流上 fork。输出相同；速度随电脑双向变化。`./setup.sh --calibrate` 测量它，只有赢过 3% 以上才写进配置的 `"env"`。 |
+| `STRATA_SH_STREAM=1` | Windows RX 6000（`#10466`）与多数 HIP 卡上关；Linux RX 6000 与 gfx1151 上开 | 共享专家在自己的流上 fork。输出相同；速度随电脑双向变化。`./setup.sh --calibrate` 测量 `0` 与 `1` 两者，把胜者（`STRATA_SH_STREAM=0` 或 `=1`）写进配置的 `"env"`，使架构预设不覆盖它。 |
 | `STRATA_MTP_SIDE_STREAM` | HIP 上关，gfx103x 上开 | `=0` 在 gfx103x 上关掉，`=1` 在另一块 HIP 卡上创建它 |
 | `STRATA_DENSE_MMQ=1` | 自 0.2.16 起无效果 | 引擎不再有 MMQ 内核，所以稠密提示词投影总是以反量化 + hipBLAS 运行。0.2.16 之前它把它们切换到 int8 MMQ 内核。设置开着时引擎在启动时说明。 |
 | `STRATA_HIP_ADAPT_KERNEL_COPY=1` | 关 | 自适应层交换由内核复制而不是 SDMA 引擎；针对 gfx1030 配 MMQ 提示词与自适应交换挂起的变通（报告者未测） |
@@ -298,7 +298,7 @@ CPU 池的时段运行。在一张缓存只放得下部分等待专家的 16 GB 
 一块 RX 6900 XT、4,859 槽位、`STRATA_DECODE_TIMING=1`：每窗口 GPU 可达等待 39.1 ms 中的 20.7 ms），这就是
 #1272 的收益来源。当每个路由专家都在 GPU 上时没有等待可填，fork 就是每层两个跨流事件依赖、别无其他：
 7fd67dd 在 R9700 上带 `--resident-experts` 与运行中的 KV 流路径测量（48,067-token 提示词），带 fork 43.4
-tok/s 对不带 62.9；256-token 提示词几乎没动（65.4 与 62.7）。Windows 给每个跨流依赖加上自己的成本（#816）。
+tok/s 对不带 62.9；256-token 提示词几乎没动（65.4 与 62.7）。在 2x Radeon Pro V620 上（全驻留 Linux、Qwen3.8-Flash-Next IQ3_S、`#10383`），把 fork 与 side-mixer 预设关掉（`STRATA_SH_STREAM=0` / `STRATA_RDNA2_PERF=0`）把解码从 81.8 提到 88.9 tok/s（+8.7%，全驻留多卡组合上最高 +12.6%）。Windows 给每个跨流依赖加上自己的成本（#816），所以 Windows RX 6000 默认让 `STRATA_SH_STREAM` 与 `STRATA_SIDE_MIXER` 关着。
 
 **Windows 带 KV 流式：让它关着。**一块 RX 6900 XT、Windows 11（0.2.3 `rdna2` 包、引擎 0.1.48、
 Qwen3.8-Flash-Next IQ3_S、64K 上下文、`--kv int8 --kv-resident 32768 --vram-reserve-mib 1536`）上，fork 连同
@@ -322,7 +322,7 @@ KV 流式让引擎在第一个请求上停止（"verify: unspecified launch fail
 | `STRATA_PF_FUSED` | gfx12 native IQ 包；集成 gfx11 | gfx12 Linux：IQ3_S、IQ3_XXS 与 Q2_0 gate/up 开。Linux 上的集成 gfx11（Radeon 780M / 760M gfx1103、890M / 880M gfx1150、Strix Halo gfx1151）：开。gfx12 上的 IQ2 格式、独显 gfx11 与 Windows（Windows 上的 Strix Halo 在自己的集合里有它）：`=1` | 提示词专家用 int8 矩阵核心内核而不是 MMQ。`=0` 在带它的构建里保留 MMQ（0.2.16 及之后的发布构建没有：那里的 `=0` 让提示词专家跑在 native int8 内核上，#6251）；`STRATA_PF_FUSED_NATIVE=0` 在 flag 设着时保留 MMQ。Radeon 780M、Q2_0：2K token 提示词 x1.30、8K x1.13，300 与 1,000 token 无变化；对照 FP16 路径的强制 token KL（24 个 2,048-token 提示词、各 64 token）0.0060 对 MMQ 的 0.0054（比值 1.10、95% CI 0.93 到 1.37）。890M / 880M 与 Strix Halo 按同样规则接受、未运行。 |
 | `STRATA_SCORES_THREAD` | gfx12、gfx1100 | gfx12：开；gfx1100：`=1` | 精确的长提示词 QSA 打分器（下面）。`=0` 关。 |
 | `STRATA_SELECT_WMMA=1` | gfx12 | 关 | QSA top-k 的矩阵核心块打分器；选择略有不同的方式 |
-| `STRATA_HC_Q8` | gfx12、gfx1151 | 开 | 8-bit hyper-connection 权重；`=0` 恢复 bf16 读取（[下面](#strix-halo8-bit-hyper-connection-权重gfx1151-上默认开启)） |
+| `STRATA_HC_Q8` | gfx12、gfx11（RX 7000）、gfx1151 | 开 | 8-bit hyper-connection 权重；`=0` 恢复 bf16 读取（[下面](#strix-halo8-bit-hyper-connection-权重gfx1151-上默认开启)） |
 | `STRATA_GDN_CHUNKED=1` | gfx11 | 关 | 分块提示词 GDN（下一节） |
 | `STRATA_PF_GEMM`、`STRATA_PF_PAD` | 仅 gfx11 | 关 | RDNA4 两者都不跑；没有内核读 stride 的地方引擎不做 padding |
 | `STRATA_HIP_ROUTER_OLD=1` | 全部 HIP | 关 | 用可移植的 MoE 路由内核而不是快的那个 |
@@ -405,7 +405,7 @@ HIP 移植。在 gfx12 上它对那些批次默认开启，`STRATA_SCORES_THREAD
 
 | 情况 | 服务器 JSON `env` 里的变通 |
 | --- | --- |
-| 分页宿主分配（两块 R9700、ROCm 7.2、#750） | `"HSA_USERPTR_FOR_PAGED_MEM": "0"` |
+| 分页宿主分配（两块 R9700、ROCm 7.2 / 10.2+、#750、#5949） | `"HSA_USERPTR_FOR_PAGED_MEM": "0", "HSA_SVM_FOR_PAGED_MEM": "0"` |
 | `--mmap-experts`（RX 6800、ROCm 7.2.4、31 GiB RAM、#920） | `"GPU_PINNED_MIN_XFER_SIZE": "1048576"` |
 
 把字段合并进现有配置（这不是一份完整的运行配置），一次改一个设置、重启引擎，移除它即可回去。如果引擎在
@@ -419,10 +419,12 @@ systemd 单元里运行，用 `MemoryMax` 限制它、绝不用 `MemoryHigh`：`
 （分页副本经运行时的暂存缓冲走、而不成为 userptr 映射），这让大多数新副本避开 SVM DMA-map 路径；
 注册的专家 arena 本身按设计仍是 userptr。如果刷屏仍出现，用 `iommu=pt`（IOMMU Passthrough）启动：
 在报告的 RX 6650 XT（62 GiB RAM、Ubuntu 24.04、内核 7.0.0-44）上同样负载一整天干净。
-`HSA_USERPTR_FOR_PAGED_MEM=0` 是进程内退路；在那台机器上、`iommu=pt` 已开时它花掉约 8-11% 的
+同时设置 `HSA_USERPTR_FOR_PAGED_MEM=0` 与 `HSA_SVM_FOR_PAGED_MEM=0`（ROCm 10.2+ 上总是两个配对：
+只设 `HSA_USERPTR_FOR_PAGED_MEM=0` 会把分页分配经 SVM 走，并在 48 次运行中的 24 次造成过期的
+H2D 副本，#5949 / rocm-systems#16457）是进程内退路；在那台机器上、`iommu=pt` 已开时它花掉约 8-11% 的
 decode 吞吐（44.7 对 48.7-50.1 tok/s），所以它不是默认。一块 RX 6650 XT 是一台机器；gfx1032 还没有
 其他报告。如果你看到 `failed -12` 刷屏，请附上内核日志摘录、`dmesg | grep -i iommu`，以及 `iommu=pt`
-或 `HSA_USERPTR_FOR_PAGED_MEM=0` 是否让它消退。
+或 `HSA_USERPTR_FOR_PAGED_MEM=0` + `HSA_SVM_FOR_PAGED_MEM=0` 是否让它消退。
 
 ## RDNA4 (gfx1201)
 
@@ -608,6 +610,7 @@ tok/s。
 
 16 GB 卡在 16K 上下文放 6,310 个专家槽位、131,072 时 5,247。
 
+<a id="community-and-older-card-notes"></a>
 其他 gfx103x 与 RDNA2 相邻的卡（社区报告）：
 
 | 卡 | 报告 |
@@ -631,15 +634,16 @@ Navi 22 卡（gfx1031 上的 RX 6700 XT、RX 6750 XT 与 RX 6700），以及 RX 
 （XTX 或带相同 PCI ID 的笔记本芯片被拒绝；只有当驱动不报告型号名时才看 PCI ID）。两块 RX 6900 XT
 （gfx1030、80 CUs / 40 WGPs、16 GB）、层分割、配 Zen 3 主机（AVX2）：Qwen4-35B-A3B UD-IQ4_XS 提示词读取
 在 32K 时 +50% 到 4K 时 +104%（对默认路径），decode +1 到 +6%（[详情](../docs/bench-results/2026-12-16-rdna23-rx-6900-xt/README.md)）。
-任何其他卡、包括 NVIDIA，打印一行拒绝并运行默认路径。AVX-512 专家行与 q4lite CPU 专家池只在带 AVX-512 的
-CPU 上运行；AVX2 CPU 为这些保留默认代码。开关在 Navi 22 卡上武装的 `strata` CPU 提示词份额
+任何其他卡、包括 NVIDIA，打印一行拒绝并运行默认路径。Qwen4-35B-A3B GGUF 构建上，launcher 在匹配的
+RDNA2/3 卡上自动设 `STRATA_RDNA23=1` + `STRATA_RDNA23_EXACT=1`（RX 7900 XTX 上还有 `STRATA_XTX_Q4=1`），
+除非被覆盖。AVX-512 专家行只在带 AVX-512 的 CPU 上运行；AVX2 CPU 为这些保留默认代码。开关在 Navi 22 卡上武装的 `strata` CPU 提示词份额
 （下面的 `STRATA_RDNA23_NO_PF_SHARE`）在 AVX2 CPU 上也运行，用 AVX2 专家内核。在一块配 Ryzen 7 5700X3D
 （AVX2）的 RX 6700 上，它算出了一次 80K 与一次 128K 提示词约一半的未命中专家，把它们提示词时间削掉
 10% 与 22%（n-gram 读取除外）；EXACT 下一个也不计算。
 
 它在最后的比特上改变回答。`STRATA_RDNA23_EXACT=1`（配 `STRATA_RDNA23=1`）保留意在给出与默认内核相同比特的
-部分、关掉有损的部分：q4lite（`strata-q4-lite`）提示词上 CPU 不接手 GPU 会在矩阵核心上跑的专家，`strata` 上
-自适应专家重叠（`STRATA_ADAPT_OVERLAP` / `_RESIDENT`）不打开，drafter 的缩减词表关闭。EXACT 意味着相同的贪婪
+部分、关掉有损的部分：`strata` 上自适应专家重叠（`STRATA_ADAPT_OVERLAP` / `_RESIDENT`）不打开，
+drafter 的缩减词表关闭。EXACT 意味着相同的贪婪
 回答、golden test 的 top-1 与 KL 在其带内，不是逐比特。仍与关闭开关的路径不同的东西：
 
 - `strata` CPU 提示词份额（AVX-512 专家行）在 GPU 专家用 GPU 的 `__expf` 处使用 C 库的 `expf`，所以一个
@@ -648,23 +652,10 @@ CPU 上运行；AVX2 CPU 为这些保留默认代码。开关在 Navi 22 卡上�
   `STRATA_ONE_TOKEN_COMMIT`、`STRATA_QFUSE_HC`、`STRATA_I8_DEFER`、`STRATA_GU_NT512`、`STRATA_PF_SHARE_OWN`、
   `STRATA_KQ_SPLIT`，以及 K-量化的 tile-8 int8 内核。
 
-其他开关只在 `STRATA_RDNA23=1` 接下这张卡时生效：
+其他开关只在 `STRATA_RDNA23=1` 接下这张卡时生效（旧的独立 `strata-q4-lite` 引擎开关在 `0.2.45` 退役）：
 
 | 开关 | 引擎 | `STRATA_RDNA23=1` 下的默认 | 效果 |
 | --- | --- | --- | --- |
-| `STRATA_RDNA23_CPU_MOE=0` | strata-q4-lite | 开 | 没有混合 CPU / GPU 专家（AVX-512 CPU 池为短块接手住在 RAM 里的专家） |
-| `STRATA_RDNA23_THREADS=N` | strata-q4-lite | 物理核、至多 16 | 那个 CPU 池的线程数（1 到 64） |
-| `STRATA_RDNA23_HC=0` | strata-q4-lite | 开 | 没有融合的 8-bit hyper-connection decode 读取 |
-| `STRATA_RDNA23_MTP=0` | strata-q4-lite | 开 | 没有 RDNA23 drafter 设置（急切的验证窗口、下面的 spec K 与 lookup） |
-| `STRATA_RDNA23_SPEC_K=N` | strata-q4-lite | `--spec`，`--spec 2` 且专家住在 RAM 时为 3 | 草稿长度（1 到 8） |
-| `STRATA_RDNA23_LOOKUP=N` | strata-q4-lite | 3 | 未给 `--lookup` 时的 lookup 草稿最小匹配；`0` 保留 `--lookup` 默认 |
-| `STRATA_RDNA23_PF_DIRECT=0` | strata-q4-lite | 开（7900 XT） | 没有直接 code-list 提示词专家 |
-| `STRATA_RDNA23_PF_STAGE=0` | strata-q4-lite | 开 | 没有为住在 RAM 里的提示词专家的显存暂存缓冲 |
-| `STRATA_RDNA23_PF_STAGE_MB=N` | strata-q4-lite | 160（至少 32） | 那个暂存缓冲的大小；除非给了 `--vram-reserve`，它加进显存保留 |
-| `STRATA_RDNA23_PF_HEADROOM_MB=N` | strata-q4-lite | 128（至少 64） | 卡紧张时暂存缓冲留出的显存 |
-| `STRATA_RDNA23_RDNA2_PF=0` | strata-q4-lite | 开（6700 XT） | 没有 16+ token 块的 RDNA2 提示词内核（EXACT 已排除有损的那些：稠密矩阵核心下限 16 与 6700 XT 专家行） |
-| `STRATA_RDNA23_NO_PLE_MMAP=1` | strata-q4-lite | n-gram 表被映射 | 像没有开关一样读 n-gram 表 |
-| `STRATA_RDNA23_SELFTEST=1` | strata-q4-lite | 关 | 打印 CPU 池的自测（AVX-512 池 对 标量 CPU 专家、逐比特；GPU 不是它的一部分）并退出；还有 `--rdna23-selftest` |
 | `STRATA_RDNA23_NO_PF_SHARE=1` | strata | Navi 22 卡上 CPU 提示词份额已武装 | 提示词专家没有 CPU 份额 |
 | `STRATA_RDNA23_FORCE_7900_SHARE=1` | strata | 关 | 在 7900 XT 上也武装那个 CPU 份额 |
 | `STRATA_RDNA23_NO_I8_CPU=1` | strata | 开 | CPU 提示词份额里没有 int8 CPU 专家对（EXACT 下它们只为 1,536 token 或更大的块运行） |
@@ -674,15 +665,13 @@ CPU 上运行；AVX2 CPU 为这些保留默认代码。开关在 Navi 22 卡上�
 | `STRATA_RDNA23_NO_MTP_SUB=1` | strata | 开 | 没有缩减的 drafter 词表 |
 | `STRATA_RDNA23_PLE_QD=N` | strata | 未给 `--ple-inflight` 时 256 | 在飞行中的 n-gram 表读取（1 到 1024） |
 
-两个现有设置随之改变：`STRATA_Q4_OPT`（HIP q4_lite 构建的 qwen4-opt 内核只在这些卡上带 `STRATA_RDNA23=1`
-运行；`STRATA_Q4_OPT=0` 关掉它们）与 `STRATA_KQ512_MIN`（AVX-512 CPU 专家行的 token 下限是 1 而不是 8）。
+`STRATA_KQ512_MIN` 也随之改变（AVX-512 CPU 专家行的 token 下限是 1 而不是 8）。
 
 ### RX 6800 XT (gfx1030)
 
 RX 6800 XT（Navi 21：72 CUs，HIP 在 Windows 上数作 36，16 GB）走 RX 6700 XT 的路径：守卫给它相同的卡值，
-所以引擎的行里仍写 RX 6700 XT。它的 PCI ID（0x73BF）也是 RX 6800 与 RX 6900 XT 的；名字与单元数把它们区分开。
-只有共享守卫（`rdna23_opt.hpp`、`strata` 二进制）接手它；`strata-q4-lite` 的守卫（`q4_rdna23.cu`）没在它上面
-测量过、保持不变。
+所以引擎的行里仍写 RX 6700 XT。它的 PCI ID（0x73BF）也是 RX 6800 与 RX 6900 XT 的；名字与单元数把它们
+区分开（统一 `strata` 二进制里的 `rdna23_opt.hpp`）。
 
 在一块 RX 6800 XT 上测量，Windows 11、Ryzen 7 5700X（AVX2：AVX-512 部分保持关闭）、PCIe 4.0 x16、32 GB DDR4；
 引擎 0.1.76 hip-rdna2（`strata`、守卫按上面的规则打了补丁）、Qwen4-35B-A3B GSQ-RCO IQ3_XXS、
@@ -773,6 +762,26 @@ ninja -C build-906 strata
 | `gr_down_multi`、选择性开启 | 沿 K 拆分、每窗口约 3%；求和顺序不同 | `STRATA_GR_SPLIT=1` |
 | IQ4 表查找 | llama.cpp 的 `v_perm_b32` 序列 | 无 |
 | QSA 提示词注意力 | FP32 内核 | 无 |
+
+**16 GB 卡：部分驻留。** 40 层的 Qwen4-35B-A3B 包装不进 16 GB 卡，所以专家缓存只放得下部分对、
+提示词路径借出缓存槽位（上面的 lend-coverage 行：`FileExpertSource: N of M of the prompt path's lendable
+slots keep their experts in RAM too`）。在一块 MI50 16 GB 上测量（ROCm 7.14、引擎 0.1.94、
+Qwen4-35B-A3B GSQ-RCO Q4_K_S、`--expert-cache 10240`、`--kv int8 --kv-resident 4096`、`--spec 6`、
+11.32 GiB 的 7,363 个缓存槽位）：
+
+- **`--pcie-frac 0`**：每个未命中专家都由 CPU 池计算、没有一个经 PCIe 取回。短提示词解码
+  89.5 -> 92.1 tok/s（运行 1 / 2：89.5 / 89.5 对 91.0 / 93.1）、8K-token 提示词 1,076 -> 1,141 tok/s、
+  解码命中率不变（99.5 %）。这里卡的 PCIe 链路是慢的一侧；原生包默认（0.55）把大多数未命中
+  花在 CPU 池更快做完的副本上。
+- **`--prefill` 与 RAM 借出预算**：一个 4096-token 提示词块借出 1,028 个缓存槽位，16 GB-RAM
+  主机上 RAM 预算覆盖其中 1,011 个（排过名的专家之后 6.03 GiB 预算）：启动行
+  `WARNING: 17 of 1028 lendable slots (2%) will read their experts from the pack during a long prompt`
+  说的就是这个。在 `--prefill 3584` 时借出区是 943 个槽位、全部放得下。为自动 RAM 副本腾出
+  空闲 RAM，或调低 `--prefill`，直到该行读作 N of N。
+- **`--vram-reserve-mib`**：请求开始行 `... MiB of the card's memory are free at the start of this
+  request` 在低于 512 MiB 时警告（驱动可能把 GPU 内存移到系统 RAM，解码随后可能跌到每秒几个
+  token）。带 `--vram-reserve-mib 640` 时该行在 45 MiB 空闲时出现；解码下跌就提高保留或调低
+  `--max-context`。
 
 **两张卡：试 `--pipeline-windows 2`（gfx906 上默认关）。**第一张卡在第二张还在验证当前窗口时启动下一个验证
 窗口（[MULTI_GPU.md](MULTI_GPU.md)）。带上显式的 `--layer-split` 时加 `--trim-stage-weights`。配置里：
@@ -901,6 +910,8 @@ gfx1030 32 GB 分割上测量。其他 gfx1030 卡也能跑它们，但为它们
 | `gfx1030-rocblas-5.5.0.cd957402.txt`（本 PR、WhatIsMyOldUserName） | gfx1030、rocBLAS 构建 `5.5.0.cd957402`（Ubuntu/Debian `amdrocm-*7.14` 包） | 2x Radeon Pro V620 32 GB 层分割、96 GB RAM、Qwen3.8-Flash-Next IQ3_S、`STRATA_HIP_PROMPT_F16=1`（独显 gfx103x 上默认）、引擎 0.1.66：4K 提示词 850 -> 951.5 tok/s（+12.0%）、16K +1.2%、agent TTFT -11.3%、decode 完全持平；在 KVM/VFIO 客户机内对其自己的库生成 |
 | `STRATA_SELECT_SIMT=2`（simt2 QSA 块打分器）作为默认（#3073、Vop3p） | 仅 gfx103x（RX 6000）；你设的任何 `STRATA_SELECT_SIMT` 值获胜，`=0` 保留 warp 内核 | 2x RX 6900 XT、IQ3_S、提示词时间 31K token 时 -1.35%、119K token 时 -6.53%（各 10 对交替冷启动）；与 warp 内核不同的求和顺序，所以值在最后的比特上变化（他们对双精度参考的 KL 0.0220、对 main 0.0256） |
 | `gfx1030-rocblas-5.8.0.txt`（#9561、elightcap） | gfx1030、rocBLAS 构建 `5.8.0.`（Arch Linux `rocblas 10.2-2`；版本串以点结尾、文件名把它丢掉） | RX 6900 XT、UD-Q4_K_XL、`STRATA_HIP_PROMPT_F16=1`、不对任何表、2 个镜像轮次：全新 1,052 / 2,047 / 3,988 / 7,881-token 提示词 529 -> 735 / 966 -> 1,038 / 1,088 -> 1,265 / 1,432 -> 1,474 tok/s（各 6 个中位）；缓存会话上 1,640-token 追问 2,011 -> 1,915 ms（18 个中位） |
+| `gfx1030-rocblas-5.8.0.txt` 里另 143 行：Qwen4-35B-A3B 的 2048 宽形状（#10982、schmittcn） | 与上一行相同的卡与 rocBLAS 构建 | RX 6900 XT、setup 的设置、对不带它们的文件、各 2 个镜像启动：UD-IQ4_XS 的 1K / 2K / 4K / 8K / 16K / 32K token 提示词 +10.2 / 5.0 / 5.7 / 4.7 / 3.5 / 2.5%、Balanced +18.0 / 7.5 / 7.6 / 9.4 / 4.6 / 3.0%、解码不变 |
+| `gfx906-rocblas-5.5.0.cd957402309.txt`（#11516、WhatIsMyOldUserName） | gfx906（MI50 / MI60 / Radeon Pro VII）、rocBLAS `5.5.0.cd957402309`（ROCm 7.14） | Radeon Pro VII 16 GB、Qwen4-35B-A3B 2048 宽形状、`STRATA_GFX906_HC_F16=1` / `STRATA_ROCBLAS_TUNING` 的 65 行 |
 
 确切构建规则放外的东西：表只在架构与运行库的完整 rocBLAS 版本串匹配表的头部时加载。所以这些表在
 gfx1031 / gfx1032 / 其他卡上、在 AMD 自己的 Ubuntu ROCm 7.2.4 包上（它们报告 `5.2.0.dabb6df2b9`）、在更晚的

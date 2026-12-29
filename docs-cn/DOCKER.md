@@ -1,6 +1,6 @@
 # 在 Docker 里运行 Strata
 
-> 译自 [docs/DOCKER.md](../docs/DOCKER.md)｜基线 commit `dcdffb0`（2026-12-22 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
+> 译自 [docs/DOCKER.md](../docs/DOCKER.md)｜基线 commit `233fe3b3`（2026-12-30 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
 
 用带现成引擎的容器运行 Strata。安装 Docker、主机 GPU 驱动与下表里的 GPU 访问要求。NVIDIA 与 AMD
 镜像在首次启动时可以下载并准备模型；Intel Arc 需要已准备好的模型文件。保留数据卷以便复用下载与设置。
@@ -23,6 +23,7 @@
 | NVIDIA **GTX 10（Pascal）、Tesla P100、V100（Volta）**，或任何驱动在 **575 到 579** 之间的 NVIDIA 卡 | `0.2.20-cuda12` | NVIDIA 驱动 **575 或更新**、同一个 toolkit |
 | AMD **RX 9000** 系列与 Radeon AI PRO R9700（RDNA 4，gfx1200 / gfx1201） | `0.2.20-rocm-gfx120x` | `amdgpu` 内核驱动（Linux 6.8+） |
 | AMD **RX 7000** 系列（RDNA 3，gfx1100 / gfx1101 / gfx1102） | `0.2.20-rocm-gfx110x` | `amdgpu` 内核驱动 |
+| AMD **RX 6000** 系列（RDNA 2，gfx1030 / gfx1031 / gfx1032） | `0.2.20-rocm-gfx103x` | `amdgpu` 内核驱动 |
 | AMD **Ryzen AI Max**（"Strix Halo"，Radeon 8060S，gfx1151） | `0.2.20-rocm-gfx1151` | `amdgpu` 内核驱动 |
 | AMD **Ryzen AI 300 / 7040 / 8040**（Radeon 890M / 880M / 860M / 840M / 780M，gfx1150 / gfx1152 / gfx1103） | `0.2.20-rocm-igpu`（某个发布版有发布时；否则[自行构建](#自行构建)） | `amdgpu` 内核驱动 |
 | Intel **Arc** A 系列与 B 系列（含 Arc Pro B70） | `0.2.20-sycl`（某个发布版没有镜像时，[自行构建](#自行构建)） | `i915` 或 `xe` 内核驱动；**已准备好的模型文件**（见 [Intel](#intel-arc)） |
@@ -144,6 +145,7 @@ docker compose -f docker-compose.nvidia.yml logs -f
 | `CONTEXT` | 它一次记住多少文本：`32k`、`64k`、`128k`、`256k` 或一个数字 | 放得下的最大者 |
 | `PARALLEL` | 同时回答的请求数，1 到 8 | 按卡适配 |
 | `VISION` | `off`、`on`（模型读图片）、`gpu`、`cpu`；读图文件（约 0.9 GB）随模型下载 | `off` |
+| `VISION_TOKENS` | 独立读图器开启时每张图片的最大图片 token 数，例如小字用 `1024`。token 越多读得越慢 | 保持读图器预算 |
 | `KV` | 会话内存格式：`int8`、`q4_0`（一半内存）、`k8v4`、`fp16` | `int8` |
 | `DRAFTING` | 哪个 drafter 猜在前：`auto`（用已在 `/data` 里的 drafter；启动从不下载）、`mtp` 或 `dflash2`（指名：下载一次，在要求它的启动时）、`off` | `auto` |
 | `LOOP` | Loop（2 步），仅 Qwen4-35B-A3B：`on` 每个词跑两遍模型的递归深度传递（Loop 文件 147 MB，下载一次）；`off` 关掉它并清除已存 preset 里更早的 `on`。别的家族忽略它（日志里一行）。留空：preset 保留它有的，首次启动为 Off | `off` |
@@ -155,6 +157,7 @@ docker compose -f docker-compose.nvidia.yml logs -f
 | `TUNE_ALLOW_SMALL` | `1` 把 `--tune-allow-small` 传给 `launch`（允许在小卡上调优） | `0` |
 | `PORT` | 容器里的端口 | `8080` |
 | `PRESET` | `/data` 里的 preset 名 | `docker` |
+| `ALLOW_ENGINE_UPDATE` | `1` 让容器从更新源取更新的引擎（默认容器保留随镜像的引擎，并把版本记在 `/data/state/engine-version.json`） | `0` |
 | `STRATA_SET` | 高级引擎设置，空格分隔，像 `strata launch --set`（`"prefill=65536 STRATA_PIN_BY_NEED=1"`） | 无 |
 
 路由尾部跳过（跳过模型里很少用的部分）在容器里是关的，与别处一样。`STRATA_SET="STRATA_ROUTE_TAIL_SKIP=7"`
