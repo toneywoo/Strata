@@ -1,8 +1,8 @@
 # Strata 媒体与视频指南
 
-> 译自 [docs/MEDIA_KIT.md](../docs/MEDIA_KIT.md)｜基线 commit `60ae5d10`（2026-12-30 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
+> 译自 [docs/MEDIA_KIT.md](../docs/MEDIA_KIT.md)｜基线 commit `03bfd7fa`（2026-12-31 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
 
-面向制作文章、概述或视频的人和 AI 工具。上次审查：2026 年 11 月 7 日，针对 Strata 0.2.46。
+面向制作文章、概述或视频的人和 AI 工具。上次审查：2026 年 11 月 7 日，针对 Strata 0.2.47。
 产品事实用 [AI_REFERENCE.md](AI_REFERENCE.md)，公开介绍用 [README.md](../README.md)。
 
 ## 一句话简介

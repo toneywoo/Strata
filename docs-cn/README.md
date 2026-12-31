@@ -1,8 +1,8 @@
 # Strata 指南
 
-> 译自 [docs/README.md](../docs/README.md)｜基线 commit `60ae5d10`（2026-12-30 随上游 main 重译）｜2026-12-12 译｜[索引与约定](INDEX.md)
+> 译自 [docs/README.md](../docs/README.md)｜基线 commit `03bfd7fa`（2026-12-31 随上游 main 重译）｜2026-12-12 译｜[索引与约定](INDEX.md)
 
-**新来的？从[安装 Strata](INSTALL.md)开始。** 下载适配你系统（Windows、Linux 或 Mac）的单一安装器，或者用一行命令安装 Terminal。两者都用发布的引擎包。本文档对应 0.2.46 版。
+**新来的？从[安装 Strata](INSTALL.md)开始。** 下载适配你系统（Windows、Linux 或 Mac）的单一安装器，或者用一行命令安装 Terminal。两者都用发布的引擎包。本文档对应 0.2.47 版。
 
 ## 使用 Strata
 

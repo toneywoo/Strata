@@ -1,14 +1,14 @@
 # 哪个模型跑在哪种硬件上
 
-> 译自 [docs/CAPABILITIES.md](../docs/CAPABILITIES.md)｜基线 commit `233fe3b3`（2026-12-30 随上游 main 重译）｜2026-12-12 译｜[索引与约定](INDEX.md)
+> 译自 [docs/CAPABILITIES.md](../docs/CAPABILITIES.md)｜基线 commit `03bfd7fa`（2026-12-31 随上游 main 重译）｜2026-12-12 译｜[索引与约定](INDEX.md)
 >
-> 注意：上游此页由 `tools/capability_table.py` 从 [docs/data/capabilities.json](../docs/data/capabilities.json) 与 v0.2.45 发布的包名（[docs/data/release.json](../docs/data/release.json)）自动生成，勿手改原文；译文随基线同步整体重生成。
+> 注意：上游此页由 `tools/capability_table.py` 从 [docs/data/capabilities.json](../docs/data/capabilities.json) 与 v0.2.47 发布的包名（[docs/data/release.json](../docs/data/release.json)）自动生成，勿手改原文；译文随基线同步整体重生成。
 
 - **已打包（Packaged）**：发布版中面向该硬件的引擎包。从发布的文件名读出。
 - **支持（Supported）**：这些文档承诺的范围。*未测试（untested）* 指包存在、但没有任何承诺。
 - **已测量（Measured）**：该组合的数字发表在哪里。空表示没有发表；不代表该组合跑不起来。
 
-应用与 Terminal 0.2.45，Control 与引擎 0.1.97。应用、Control 与引擎的版本不同是有意为之。
+应用与 Terminal 0.2.47，Control 与引擎 0.1.99；这些包停在 0.1.97：engines linux-aarch64-cuda-cuda13、linux-x86_64-cuda-cuda12、linux-x86_64-cuda-cuda13、linux-x86_64-sycl、windows-x86_64-cuda-cuda12、windows-x86_64-cuda-cuda13、windows-x86_64-sycl；这些包停在 0.1.98：engines linux-x86_64-hip-halo、linux-x86_64-hip-rx6000、linux-x86_64-hip-rx7900、linux-x86_64-hip-rx9070、macos-arm64-metal、windows-x86_64-hip。应用、Control 与引擎的版本不同是有意为之。
 
 ## 一览
 

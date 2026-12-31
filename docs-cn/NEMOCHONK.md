@@ -1,6 +1,6 @@
 # Mistral 5 NemoChonk（`strata-nemochonk`）
 
-> 译自 [docs/NEMOCHONK.md](../docs/NEMOCHONK.md)｜基线 commit `69332f6`（2026-12-21 随上游 main 重译）｜2026-12-21 译｜[索引与约定](INDEX.md)
+> 译自 [docs/NEMOCHONK.md](../docs/NEMOCHONK.md)｜基线 commit `03bfd7fa`（2026-12-31 随上游 main 重译）｜2026-12-21 译｜[索引与约定](INDEX.md)
 
 面向 Mistral 5 NemoChonk 架构的 Strata 原生多 SM CUDA + 跨 ISA CPU 推理引擎，加载 Hugging Face 分片 safetensors（`params.json`、`tekken.json`、`consolidated-*.safetensors`）与多分片原生 GGUF 两者，全部 19 种量化格式（`Q4_K`、`Q6_K`、`Q5_K`、`Q3_K`、`Q2_K`、`Q8_0`、`Q4_0`、`Q4_1`、`Q5_0`、`Q5_1`、`IQ1_S`、`IQ1_M`、`IQ2_XXS`、`IQ2_XS`、`IQ2_S`、`IQ3_XXS`、`IQ3_S`、`IQ4_NL`、`IQ4_XS`，外加 `MXFP4`、`F16`、`BF16`、`F32`）都直接加载，零外部运行时依赖。
 
@@ -63,6 +63,15 @@
 cmake -S engine/src/nemochonk -B build-nemochonk -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build-nemochonk -j
 ./build-nemochonk/nc_unit_test
+```
+
+带 CUDA 13 的 DGX Spark（GB10）上，为 `121a-real` 构建 `ncx`，可在解码期间用原生指令解包成对的 MXFP4 专家权重。
+权重在 FP16 中是精确的。点积仍在 FP32 中累加。通用的 `121-real` 构建用可移植解包器。
+
+```sh
+cmake -S engine/src/nemochonk -B build-ncx-gb10 -G Ninja \
+  -DCMAKE_BUILD_TYPE=Release -DCMAKE_CUDA_ARCHITECTURES=121a-real
+cmake --build build-ncx-gb10 --target ncx -j
 ```
 
 显式 6-SM fatbin，带 `ptxas` 寄存器/溢出校验：
