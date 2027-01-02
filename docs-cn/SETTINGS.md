@@ -1404,6 +1404,12 @@
 | `STRATA_WIN_L0_DIRECT_COPY` | 文本 | Intel Arc | v0.2.30 | [INTEL.md](INTEL.md) |
 | `STRATA_XN_F16` | 开 / 关 | NVIDIA 与 AMD | v0.2.16 | [DETAILS.md](../docs/DETAILS.md) |
 
+K-quant 并行开关（NVIDIA 上的 `STRATA_KQP_PARALLEL` 与 `STRATA_KQP_CUDA`）自 0.2.34 起默认开：适用于以宽窗口构建（其 BUILD.json 写明 `verify_max_t` 为 128 或以上）
+且带有它所等待的引擎修复（其 BUILD.json 写明 `kqp_fix` 为 1 或以上；没有它的包得不到默认值）的引擎包上 Qwen4 的 K-quant GGUF 档位。在 NVIDIA 上，它们面向单聊天与多个聊天同时跑（RTX 30、RTX 40 或 RTX 50 级卡上，32 GB 以下的卡至多同时 32 个请求、32 GB 起 64 个（Control 里每级别一个设置）），且仅限 K-quant GGUF 档位（自行给 Compact / Balanced / Ultra 档位打开，可能在并行聊天启动时令引擎停摆，修复已在计划中），单聊天还会另得 `--lookup-max-t 12`。自行设置其中任何一个名字，
+包括 `=0`，都会令默认值失效、也不追加任何东西。在宽包上把它们关掉是显式退出：此后回答与 0.2.33 在 12 行窗口下数值不同。`STRATA_LOOKUP_MAX_T=0` 会去掉查找窗口。
+`STRATA_KQP_R9700` 仍是要你自己打开的开关：0.2.34 中默认关（R9700 上的发布检查没有通过）。
+`STRATA_KQP_B70` 在 Windows Intel Arc Pro B70 上对 K-quant GGUF 档位默认开，仅在引擎包带有修复（`kqp_fix`）时。
+
 ## Ling-3.2-Air 选项（29）
 
 这些是 `strata launch` 与设置的命令行选项和变量，不是引擎变量。这里的东西除非你要求都不开，
