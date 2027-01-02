@@ -1,6 +1,6 @@
 # 故障排查
 
-> 译自 [docs/TROUBLESHOOTING.md](../docs/TROUBLESHOOTING.md)｜基线 commit `03bfd7fa`（2026-12-31 随上游 main 重译）｜2026-12-12 译｜[索引与约定](INDEX.md)
+> 译自 [docs/TROUBLESHOOTING.md](../docs/TROUBLESHOOTING.md)｜基线 commit `3a78c82f`（2027-01-02 随上游 main 重译）｜2026-12-12 译｜[索引与约定](INDEX.md)
 
 这一页给安装或启动失败、或回答出毛病的人。在下面找你的症状。每条给一个修法。
 从你安装时走的路线开始：[桌面应用或 Terminal](INSTALL.md)，或[源码检出](SOURCE_INSTALL.md)。
@@ -17,10 +17,19 @@ strata launch --status
 
 ## 桌面应用与 Terminal
 
+**在 Windows 上，应用仍然用旧的 Documents 文件夹作工作区。**
+如果你移动了 Documents，创建你想用的文件夹，例如 `D:\Documents\Strata\Workspace`。
+在 Windows 里打开 **Edit environment variables for your account**，添加一个名为
+`STRATA_WORKSPACE` 的用户变量，值是那个文件夹的完整路径。完全退出 Strata，再从
+已经读到该变量的会话重新打开它。必要时先注销 Windows 再重新登录，然后才重开 Strata。
+
+应用把这个文件夹当作默认工作区。你已经保存的文件与工作区留在它们原有的路径。
+要在已有的工作区列表里用移动后的文件夹，在侧边栏选择**添加工作区文件夹**。
+
 **找不到 `START-HERE.bat` 或 `SETUP.bat`。**
 打开已安装的 Strata 应用，或运行 `strata launch`。那些包装脚本在源码仓库里、不是应用的
 启动路径。全新桌面安装请下载适配你系统的单一安装器
-（`Strata-0.2.47-windows-x64-setup.exe`、`Strata-0.2.47-linux-x86_64.AppImage` 或 `Strata-0.2.47-macos-arm64.dmg`），
+（`Strata-0.2.49-windows-x64-setup.exe`、`Strata-0.2.49-linux-x86_64.AppImage` 或 `Strata-0.2.49-macos-arm64.dmg`），
 不是 `strata-engine-…` 压缩包。
 
 **找不到 `strata`。**
@@ -37,6 +46,22 @@ Windows 上安装后开一个新 PowerShell 窗口。Linux 或 Mac 上用安装�
 独立卡机的机器都不受支持。若电脑没有 Strata 能用的显卡（只有 Intel UHD 或 Iris 芯片、
 虚拟机、或 Windows on ARM），Strata 会这么说、也没有东西可装。在宣布安装成功之前，
 核对 `strata launch --status` 与 `/health`。
+
+**引擎下载在 `github.com` 超时。**
+从浏览器或另一台能访问[发布页](https://github.com/Niko1221/Strata/releases/latest)的电脑，
+下载适配你的操作系统、GPU 与模型的引擎压缩包。把文件拷贝到出问题的电脑上、不要解包。
+在应用首次运行的引擎屏幕上，选择**选择已下载的文件**或**我已有这个文件**。
+如果你已经有 `strata` 命令，也可以改用终端安装该压缩包：
+
+```sh
+strata components install-file "path/to/engine-archive.tar.gz"
+```
+
+Strata 在本地校验签名的包。这只安装引擎，你下载好的模型文件可以保留。
+
+对 Qwen4-35B-A3B，选适配你后端的 `strata-q4-lite-…` 压缩包。它也是移到主 `strata`
+可执行文件的 Compact、Balanced 或 Ultra 模型的压缩包。移动后的运行配置仍然引用
+`component:strata-q4-lite`。`strata-engine-…` 压缩包带的是另一种模型几何。
 
 **"This model needs a newer engine."（应用），或一个叫 Update engine 的按钮。**
 有些模型需要比已装更新的引擎：Gyro 需要 0.1.45.1 或更新，NVFP4 需要 0.1.44，
@@ -96,6 +121,14 @@ Ubuntu 上是 `libfuse2t64`；包名因发行版而异）。没有 FUSE 就用 `
 它是已安装引擎部件的只读检查（什么都不改）：一个保存的模型需要哪些引擎与辅助文件、
 它们在不在。`strata doctor --live` 还会问电脑它看见哪些显卡、并与模型设定要用的卡
 对比；`--output json` 以数据形式打印同样的内容。把它的输出放进缺陷报告。
+
+**Local Sharing 返回 HTTP 409（model ID not loaded），即使"首次请求时加载"已开。**
+在桌面应用里，"首次请求时加载"（Load on first request）控制的是在跑的模型服务器何时加载
+它的权重；它不会为只装在磁盘上的模型启动服务器。在应用里把模型启动一次并让它的服务器
+保持运行。在共享地址查 `GET /v1/models`（配了 API key 就带上），在客户端里用列出的
+模型 ID。要在请求之间释放内存，设一个正的**空闲后卸载秒数**（Unload after idle seconds），
+而不是在应用里按**卸载**（Unload）。空闲设置让在跑的服务器在请求时再次加载模型；
+应用的卸载动作会停掉那个实例并移除它的 API 模型 ID。
 
 ## 安装或启动时
 

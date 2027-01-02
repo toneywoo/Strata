@@ -1,8 +1,8 @@
 # Strata 媒体与视频指南
 
-> 译自 [docs/MEDIA_KIT.md](../docs/MEDIA_KIT.md)｜基线 commit `03bfd7fa`（2026-12-31 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
+> 译自 [docs/MEDIA_KIT.md](../docs/MEDIA_KIT.md)｜基线 commit `3a78c82f`（2027-01-02 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
 
-面向制作文章、概述或视频的人和 AI 工具。上次审查：2026 年 11 月 7 日，针对 Strata 0.2.47。
+面向制作文章、概述或视频的人和 AI 工具。上次审查：2026 年 12 月 31 日，针对 Strata 0.2.49。
 产品事实用 [AI_REFERENCE.md](AI_REFERENCE.md)，公开介绍用 [README.md](../README.md)。
 
 ## 一句话简介
@@ -17,7 +17,7 @@ Strata 在你自己的电脑上运行受支持的 AI 模型。用它的桌面应
 
 1. **展示桌面应用。**一次聊天和一个可见的结果能快速说明产品。
 2. **展示接口的选择。**桌面应用用于可视化工作区；终端应用用于键盘驱动的使用。
-3. **展示两个模型家族。**Qwen3.8-Flash-Next 和 Qwen3.6-35B-A3B。
+3. **展示旗舰模型家族。**从 **Qwen4-35B-A3B** 与 **Mistral 5 NemoChonk Nano** 开始，另有 **Qwen3.8-Flash-Next**、**Tencent Hy4.1-Flash**、**DeepSeek-V4.1-Flash-1214**、**Meta Muse-Glimmer 1.5 30B**、**Ling 3.2 Air** 与 **Inkling 2 Mini**。
    说明[可用性限制](AI_REFERENCE.md#模型家族)。
 4. **为机器选模型。**优先 ISTA-DASLab，其次 Unsloth、Gyro 及其他兼容的提供方。
    Gyro 是省内存的选项，目前较慢。任何现场演示都要说明所用模型、量化和硬件。

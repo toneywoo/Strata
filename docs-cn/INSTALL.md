@@ -1,8 +1,8 @@
 # 安装 Strata
 
-> 译自 [docs/INSTALL.md](../docs/INSTALL.md)｜基线 commit `03bfd7fa`（2026-12-31 随上游 main 重译）｜2026-12-12 译｜[索引与约定](INDEX.md)
+> 译自 [docs/INSTALL.md](../docs/INSTALL.md)｜基线 commit `3a78c82f`（2027-01-02 随上游 main 重译）｜2026-12-12 译｜[索引与约定](INDEX.md)
 
-这一页给所有安装或更新 Strata（0.2.47 版）的人。要图形界面就用**桌面应用**，要 `strata launch`
+这一页给所有安装或更新 Strata（0.2.49 版）的人。要图形界面就用**桌面应用**，要 `strata launch`
 与编程工具就用 **Terminal**。两者都用发布的引擎包。普通安装不需要源码检出或启动用的 `.bat` 文件。
 
 ## 快速开始
@@ -12,8 +12,20 @@
 | 一个能聊天的窗口 | Windows 上运行 `winget install Niko1221.Strata`，或从[最新发布](https://github.com/Niko1221/Strata/releases/latest)下载安装器（[步骤](#应用)） |
 | 终端、或我的编程工具 | 运行一行安装命令，然后 `strata launch`（[步骤](#terminal)） |
 
-[需求](#你需要什么) · [桌面应用](#应用) · [Terminal](#terminal) ·
+[需求](#你需要什么) · [官方下载来源](#官方下载来源) · [桌面应用](#应用) · [Terminal](#terminal) ·
 [更新](#更新) · [文件与文件夹](#东西存在哪里) · [从源码构建](SOURCE_INSTALL.md)
+
+## 官方下载来源
+
+Strata **没有独立的下载网站**。Strata 的安装器、脚本、容器与模型**只**从这些官方来源获取：
+
+- **GitHub Releases（安装器、Terminal 脚本、引擎包）：** [github.com/Niko1221/Strata/releases](https://github.com/Niko1221/Strata/releases/latest)
+- **Windows Package Manager（WinGet）：** `winget install Niko1221.Strata`
+- **官方 Docker 镜像：** `ghcr.io/niko1221/strata`（[Docker 指南](DOCKER.md)）
+- **模型文件：** [huggingface.co/strata-engine](https://huggingface.co/strata-engine) 与 Strata 内置的 SHA-256 钉住的 Hugging Face 与 ModelScope 仓库（[安全与隐私](SAFETY.md#下载如何被校验)）
+
+使用 Strata 名字的第三方仿冒网站（如 `strata-ai[.]net`）**与 Strata 无关联**，
+已有它们传播恶意软件的报告。下载或运行任何安装器之前，先核对 URL 是 `github.com/Niko1221/Strata`。
 
 ## 你需要什么
 
@@ -49,10 +61,10 @@ WinGet 对照微软软件包仓库校验安装器的 SHA-256 哈希，安装 Str
 
 1. 打开[最新发布](https://github.com/Niko1221/Strata/releases/latest)。
 2. 下载适配你系统的单一安装器。每个系统一个，不是每块显卡一个：
-   - **Windows：**运行 `Strata-0.2.47-windows-x64-setup.exe`。它为你的用户安装，不需要管理员权限。
-   - **Linux：**把 `Strata-0.2.47-linux-x86_64.AppImage` 设为可执行，然后打开它。若 FUSE 不可用，
+   - **Windows：**运行 `Strata-0.2.49-windows-x64-setup.exe`。它为你的用户安装，不需要管理员权限。
+   - **Linux：**把 `Strata-0.2.49-linux-x86_64.AppImage` 设为可执行，然后打开它。若 FUSE 不可用，
      用 `--appimage-extract-and-run` 运行下载的文件。[Linux 帮助](TROUBLESHOOTING.md)。
-   - **Mac：**打开 `Strata-0.2.47-macos-arm64.dmg`，把 Strata 拖进"应用程序"，然后打开它。[Mac 帮助](MAC.md)。
+   - **Mac：**打开 `Strata-0.2.49-macos-arm64.dmg`，把 Strata 拖进"应用程序"，然后打开它。[Mac 帮助](MAC.md)。
 3. Windows 与 Linux 的安装器里面没有引擎。首次启动时应用显示适配你
    显卡的引擎及其大小和一个**下载**按钮，带进度与续传。如果你已经下载了
    引擎文件，选**我已有这个文件**，它就能离线安装。Mac 文件里面带着它那个小的
@@ -137,6 +149,8 @@ strata --version
 （退出码 7，什么都没变）；`--stop-model` 允许更新停掉它，`--start-again`
 随后再启动它（没能再启动则退出码 8）。下一条 Terminal 命令使用更新后的
 Control 组件。应用、Control 与引擎各有独立的版本号，所以它们可以不同。
+特定模型的引擎（如 Qwen4）是有自己版本号的独立组件。要看装了哪些引擎，
+打开**设置 → 引擎**或运行 `strata components engines`。
 
 用 `strata components rollback` 回到上一个引擎。见[更新细节](../tools/packaging/UPDATES.md)。
 源码检出有[另行的更新流程](SOURCE_INSTALL.md#更新)。

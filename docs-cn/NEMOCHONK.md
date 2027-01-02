@@ -1,6 +1,77 @@
 # Mistral 5 NemoChonk（`strata-nemochonk`）
 
-> 译自 [docs/NEMOCHONK.md](../docs/NEMOCHONK.md)｜基线 commit `03bfd7fa`（2026-12-31 随上游 main 重译）｜2026-12-21 译｜[索引与约定](INDEX.md)
+> 译自 [docs/NEMOCHONK.md](../docs/NEMOCHONK.md)｜基线 commit `3a78c82f`（2027-01-02 随上游 main 重译）｜2026-12-21 译｜[索引与约定](INDEX.md)
+
+## 一块 NVIDIA GPU 上的并发文本请求
+
+使用支持并发请求的、版本匹配的服务器与 CUDA ncx 引擎。默认是一个请求。
+要让四个客户端同时生成，在应用里选择**并发请求**，或者用已安装的 NemoChonk 包
+配合 `--parallel 4`。其他选项是 1、2 与 3。装好 Ultra 包并选中兼容的引擎后，运行
+
+```sh
+strata launch --family nemochonk --model Ultra --parallel 4
+```
+
+每个槽有自己的上下文与采样状态。更长的上下文要预留更多 GPU 内存。
+并发请求在 GPU 上增长它们的键值缓存。需要 `--no-kv-grow` 或正的 `--kv-resident`
+设置时就用一个请求。
+当一次读取在其它回答解码的同时越过 4,096 token 检查点时，活跃回答
+通常以至多 512 token 的块之间推进。没有其它活跃解码器的单独读取
+可以借专家缓存的空间、以至多 4,096 token 的检查点窗口推进，
+更短的轮次可以用与单请求相同的 prefill 窗口。
+若有槽空闲，等待中的提示词可以在块边界开始，条件是它需要的读取量至多是
+当前提示词剩余量的一半。缓存的对话只计它的新 token。
+长提示词从停下处恢复。它在读完之前最多让出两次。
+图片请求等所有文本槽结束，然后单独运行。
+
+每个活跃回答通常在块之间得到一步。想试两步或四步，设
+`NCX_BATCH_BURST=2` 或 `NCX_BATCH_BURST=4`。这可能推迟长提示词。引擎
+在步与步之间检查让出或取消，超过 32 ms 不再启动额外的步。
+
+多槽且视觉关着时，引擎通常保留至多 512 行的工作区。
+加载视觉包不改变卡的常规大小，因为图片请求直接使用那个工作区。
+显式的 `--tmax` 或 `NCX_TMAX` 仍设定大小，受内存限制约束。
+对于能进行到下一个检查点为止的轮次，或没有活跃解码器的长读取，
+引擎可以借专家缓存的空间、以至多 4,096 token 的窗口读取。这
+避免了可能改变生成文本的额外拆分，并让单独的提示词保持快。当其它
+槽在解码时，长读取回落到 512 token 的块。设 `NCX_PP_CHUNK=512` 限制
+这些停顿，或设 `NCX_PP_CHUNK=4096` 让并发长读取也允许更大的窗口。
+更大的窗口可能推迟其它请求。引擎在运行其它槽之前归还空间。
+不同的内存限制与 prefill 边界仍可能产生不同的回答。
+
+在不同长度的提示词里比较同一前缀时，在 NVIDIA Ampere 或更新的 GPU 上设
+`NCX_PREFILL_NO_SPLIT_K=1`。两次运行都要设。
+这使 BF16 prefill 期间每个 cuBLASLt 点积保持单次归约。
+提示词长度变化时，拆分求和可能改变舍入。该选项适用于
+单请求与并发请求，也适用于 `ncx golden`。八行或更少的内核
+保持不变。
+该选项默认关。它可能改变生成文本，且不保证在不同块边界、GPU 型号或
+CUDA 版本之间结果相同。
+
+两个或更多槽时，ncx 关掉投机解码，对话停放默认关。
+传递 `--conversation-cache-mib N` 可选装独立槽后面的共享主机 RAM 对话缓存。
+当一个槽被逐出或被另一个提示词替换时，ncx 把它的 KV 与检查点状态
+停放在主机 RAM，之后匹配时经 PCIe 恢复到任何槽上。
+一个槽可以复用它自己的先前前缀，即使下一轮省略了空的思考块。
+该检查点在 Nano 上每槽用约 27 MiB 系统内存。
+选一个槽可保持起草与自动停放可用。
+该设置适用于带虚拟内存支持的单个 CUDA GPU 上的 ncx 包。
+其它 NemoChonk 后端与多 GPU 运行仍用一个请求。
+
+在 CUDA 与 HIP 上，用 `--kv bf16`、`--kv q8_0` 或 `--kv q4_0` 选缓存格式。
+不设它就让引擎选。内存计划在所有格式里都包含 indexer 键。
+在带虚拟内存支持的 CUDA 上，卡随提示词增长按块映射内存。
+取消一次读取会释放它的块。有压力时引擎先把尾部热专家借出
+降到 75% 下限，让缓存的上下文留在内存里，需要更多空间时再释放
+最近最少使用的空闲槽，并把多释放的内存归还热专家
+池。它保留活跃与暂停的请求。
+
+要诊断采样，启动前设 `NCX_BATCH_SAMPLE=0`，让采样 token
+一次一个请求地选择。贪心解码仍一起选 token。`NCX_GDP_FUSE=0`
+控制单流递推。批处理 CUDA 解码总是用融合
+递推，这样每一行更新自己槽的状态。
+
+## 引擎概览
 
 面向 Mistral 5 NemoChonk 架构的 Strata 原生多 SM CUDA + 跨 ISA CPU 推理引擎，加载 Hugging Face 分片 safetensors（`params.json`、`tekken.json`、`consolidated-*.safetensors`）与多分片原生 GGUF 两者，全部 19 种量化格式（`Q4_K`、`Q6_K`、`Q5_K`、`Q3_K`、`Q2_K`、`Q8_0`、`Q4_0`、`Q4_1`、`Q5_0`、`Q5_1`、`IQ1_S`、`IQ1_M`、`IQ2_XXS`、`IQ2_XS`、`IQ2_S`、`IQ3_XXS`、`IQ3_S`、`IQ4_NL`、`IQ4_XS`，外加 `MXFP4`、`F16`、`BF16`、`F32`）都直接加载，零外部运行时依赖。
 
@@ -116,6 +187,10 @@ cmake --build build-nemochonk -j
   --gpus 1 --peer-device 1 --peer-direct 1 --ctx 32768 --elastic 1 --promote 3 \
   --port 8081 --host 127.0.0.1 --served-model-name nemochonk-nano-95b-q4km
 ```
+
+JSON 模式请用 Strata 的 Python 服务器（`strata serve`）。独立的 `--port` 端点接受工具调用，
+但对 `response_format` 类型 `json_object` 与 `json_schema` 返回 HTTP 400。Python 服务器
+校验生成的输出；这不是受限解码。
 
 在 **Strata Web 界面**里，添加一个指向 `http://127.0.0.1:8081/v1` 的 OpenAI 兼容连接（或经 Strata TUI / `strata serve` 启动，它讲 `terminal/serve/nemochonk_kind.py` 接入的原生 `--serve` stdin/stdout 协议）。
 

@@ -1,18 +1,19 @@
 # 选哪个模型？尺寸、版本与放得下的
 
-> 译自 [docs/MODELS.md](../docs/MODELS.md)｜基线 commit `233fe3b3`（2026-12-30 随上游 main 重译）｜2026-12-12 译｜[索引与约定](INDEX.md)
+> 译自 [docs/MODELS.md](../docs/MODELS.md)｜基线 commit `3a78c82f`（2027-01-02 随上游 main 重译）｜2026-12-12 译｜[索引与约定](INDEX.md)
 
-这一页帮你挑选模型、核对你的电脑能不能跑它。它覆盖 Qwen4-35B-A3B、Qwen3.8-Flash-Next（及其变体）、
-Qwen3.6-35B-A3B、Ornith-1.5-35B-A3B、Tencent Hy4-Flash / Hy4.1-Flash 与 Inkling-2-Mini。安装见
-[INSTALL.md](INSTALL.md)。
+这一页帮你挑选模型、核对你的电脑能不能跑它。它覆盖 **Qwen4-35B-A3B**、**Mistral 5 NemoChonk Nano**、
+**Qwen3.8-Flash-Next**（及其变体）、**Tencent Hy4.1-Flash**（外加老的 Hy4.0）、
+**DeepSeek-V4.1-Flash-1214**、**Meta Muse-Glimmer 1.5 30B**、**Ling 3.2 Air**、**Inkling-2-Mini**，
+以及次级目录条目（**Qwen3.6-35B-A3B** / **Ornith-1.5-35B-A3B**）。安装见 [INSTALL.md](INSTALL.md)。
 
 > **本页内容：** [快速开始](#快速开始) · [按内存挑选](#按内存挑选) ·
-> [Qwen4-35B-A3B](#qwen4-35b-a3b) ·
-> [Qwen3.8-Flash-Next](#qwen38-flash-next) ·
+> [Qwen4-35B-A3B](#qwen4-35b-a3b) · [Mistral 5 NemoChonk Nano](#mistral-5-nemochonk-nano) ·
+> [Qwen3.8-Flash-Next](#qwen38-flash-next) · [Tencent Hy4.1-Flash](#tencent-hy4-flash) ·
+> [DeepSeek-V4.1-Flash-1214](#deepseek-v41-flash-1214) · [Meta Muse-Glimmer 1.5 30B](#meta-muse-glimmer-15-30b) ·
+> [Ling 3.2 Air](#ling-32-air) · [Inkling-2-Mini](#inkling-2-mini) ·
 > [Qwen3.6-35B-A3B](#qwen36-35b-a3b) · [Ornith-1.5-35B-A3B](#ornith-15-35b-a3b) ·
-> [Tencent Hy4-Flash](#tencent-hy4-flash) ·
-> [Inkling-2-Mini](#inkling-2-mini) · [添加或切换模型](#添加或切换模型) ·
-> [History](#history--older-measurements)
+> [添加或切换模型](#添加或切换模型) · [History](#history--older-measurements)
 
 ## 快速开始
 
@@ -60,21 +61,46 @@ Qwen3.6 只有 Unsloth 的包。这个顺序是推荐。它不说明哪个提供
 ## Qwen4-35B-A3B
 
 [Qwen4-35B-A3B](QWEN4_35B.md) 在统一 `strata` 引擎（`q4_lite` 包形态）上跑，支持 NVIDIA（CUDA）、
-AMD（HIP）、Intel Arc（SYCL）与 Apple Silicon（Metal）。它读图片（默认 1,024 token），
-用内置 MTP 块或 DFlash2 起草。
+AMD（HIP）、Intel Arc（SYCL）与 Apple Silicon（Metal）。它在所有显存大小上用动态弹性 GPU 视觉读图片，
+用内置 MTP 块或 DFlash-2 起草，在匹配的 NVIDIA 卡上支持自动 2 GPU 张量并行（`TP=2`），
+并默认启用逐位精确的 Blackwell（`sm_120`）`34_wide_steps` 优化（`STRATA_SM120_FILL`）。
+
+**Strata 原生 `.strata` 包：**`Compact`（11.49 GB · 12 GiB 卡）、`Balanced`（22.64 GB · 24 GiB 卡）、
+`Ultra`（28.08 GB · 32 GiB 卡）。
 
 **ISTA-DASLab GSQ-RCO K 构建（推荐的 GGUF）**
 
 | 构建 | 分片 1 大小 | 整个放进显存 | 备注 |
 | --- | ---: | --- | --- |
-| **GSQ-RCO-Q3_K_XXS** | 16.43 GB | 16–20 GB+ | 最小的 K 构建 |
-| **GSQ-RCO-Q3_K** | 18.39 GB | 24 GB+ | ISTA 推荐的平衡 |
-| **GSQ-RCO-Q3_K_XL** | 20.11 GB | 24 GB+ | 更高精度的 K 构建 |
-| **GSQ-RCO-Q4_K_S** | 22.02 GB | 24–32 GB+ | ISTA 最接近原版 |
+| **GSQ-RCO-Q3_K_XXS** | 14.46 GB | 15–16 GB+ | 最小的 K 构建 |
+| **GSQ-RCO-Q3_K** | 16.61 GB | 18–24 GB+ | ISTA 推荐的平衡 |
+| **GSQ-RCO-Q3_K_XL** | 18.77 GB | 20–24 GB+ | 更高精度的 K 构建 |
+| **GSQ-RCO-Q4_K_S** | 20.92 GB | 22–32 GB+ | ISTA 最接近原版 |
 
-Strata 还支持 ISTA-DASLab 的 `GSQ-RCO-IQ2_S`、`Q2_K_XL`、`IQ3_XXS`、`IQ3_S`、Unsloth 的完整
-`UD-*` / `Q8_0` GGUF 目录，以及 Strata 的 `.strata` 构建（`Compact`、`Balanced`、`Ultra`）。
-完整指南：[QWEN4_35B.md](QWEN4_35B.md)。
+Strata 还支持 ISTA-DASLab 的 `GSQ-RCO-IQ2_S`、`Q2_K_XL`、`IQ3_XXS`、`IQ3_S`（外加 UkisAI Swift
+与 abliterated 变体），以及 Unsloth Dynamic v3.5（`UD-IQ2_XS`、`UD-Q2_K_XL`、`UD-IQ3_XXS`、
+`UD-IQ4_XS`、`UD-Q4_K_M`、`UD-Q4_K_XL`、`UD-Q5_K_XL`、`UD-Q6_K_XL`，与 dual v3.5 + v2 的
+`UD-Q8_K_XL`，外加扩展的 `UD-*`/`Q8_0` 目录）。完整指南：[QWEN4_35B.md](QWEN4_35B.md)。
+
+<a id="mistral-5-nemochonk-nano"></a>
+
+## Mistral 5 NemoChonk Nano
+
+[Mistral 5 NemoChonk Nano](NEMOCHONK.md)（`NemoChonk-Nano-95B-A7B`、`strata-nemochonk`、形状 `nemochonk`）
+跑在 NVIDIA（Windows、Linux、DGX Spark GB10）、AMD（Windows、Linux、Strix Halo）、Intel Arc
+（Windows、Linux）与 Apple Silicon（macOS 26+ Metal 4）上。它支持自动 2 GPU 张量并行（`TP=2`）、
+单 GPU CUDA 连续文本批处理（`--parallel 1..4`）、`512K → 1M` DSA 长上下文 prefill、
+Apple Silicon 上的原生 Metal GPU Pixtral Vision，以及每请求 CUDA Output LoRA。
+
+| 提供方 | 构建 | 备注 |
+| --- | --- | --- |
+| **ISTA-DASLab · GSQ-RCO（推荐的 GGUF）** | `IQ2_XXS`（26.21 GiB）、`IQ2_XS`（28.95 GiB）、`IQ2_S`（31.71 GiB）、`IQ3_XXS`（34.47 GiB）、`IQ3_S`（37.22 GiB） | 统一 `ncx` 运行时；共享 DMTP-5 与 Pixtral Vision |
+| **Strata 原生 `.strata`** | `Ultra`（47.22 GiB · MXFP4）、`Compact`（35.53 GiB），外加 `CHiPS-Ultra` / `CHiPS-Compact` | 8 GiB GPU 加 RAM 或 SSD 溢出即可启动 |
+| **社区 GGUF / Safetensors** | Unsloth `UD-Q4_K_XL`（49.72 GiB 原生 MXFP4，在 24 GB Mac 上流式）、`Q4_K_M`、`MXFP4_MOE`、`Q8_0`、官方 BF16+MXFP4 | 经 `--model-path` 本地采用 |
+
+```sh
+strata launch --family nemochonk --model GSQ-RCO-IQ3_S
+```
 
 <a id="the-versions"></a><a id="the-sizes"></a>
 
@@ -302,25 +328,63 @@ strata launch --family ornith --model Q4_K_M
 你已有这些文件之一时，`strata models import PATH --plan` 把 Ornith 文件读作
 `--family ornith`（换个名字的文件读作 Qwen3.6 家族，架构相同）。
 
-## Tencent Hy4-Flash
+<a id="tencent-hy4-flash"></a>
 
-[Tencent Hy4-Flash](https://huggingface.co/tencent/Hy4-flash) 在它专用的 Strata 形状引擎
-（`strata-hy4`）上跑，用 [Strata 的原生 `.strata` 量化](https://huggingface.co/strata-engine/Hy4-Flash-Strata)。
-它带内置的 DFly2 起草器、读图片（`Hy4-Flash-Vision.strata`，0.93 GB）、并把 67.6 GB 的
-Engram 查找分片（`Hy4-Flash-Engram-Q8.strata`）直接从 SSD 流式读。
+## Tencent Hy4.1-Flash
 
-| 构建 | 模型文件 | Engram 分片（SSD） | 规划内存 | 平实说明 |
-| --- | ---: | ---: | ---: | --- |
-| **SQ-64** | 62.0 GB | 67.6 GB | 64 GB 内存 + 8+ GB 显存 | 旗舰尺寸；更小的内存也支持 4 层 SSD 冷专家流式 |
-| **SQ-96** | 89.6 GB | 67.6 GB | 96 GB 内存或 128 GB 统一 | 更高精度、更接近完整模型 |
-| **SQ-128** | 113.7 GB | 67.6 GB | 128 GB 内存或 128 GB 统一 | 最高精度的原生构建 |
+[Tencent Hy4.1-Flash](https://huggingface.co/AngelSlim/Hy4.1-flash-GGUF) 在它专用的双目标 Strata
+形状引擎（`strata-hy4` + `strata-hy4-gguf`，形状 `hy4`）上跑，跨 NVIDIA（CUDA）、AMD（HIP）、
+Intel Arc（SYCL）与 Apple Silicon（Metal），带内置 **DFly2.1** 起草器（`Q8_0`）、
+**视觉**（`mmproj-Q8_0`，748 MiB），并经 `30×512` SWA 环形 KV 支持至多 1M 上下文。
 
-**Hy4.1-Flash 直接 GGUF 构建：** Strata 也跑 Tencent Hy4.1-Flash GGUF 量化（`IQ2_CH`、`IQ2_AH`、
-`Q4_K_M`，外加 Xylolabs 的 `IQ2_M`、`IQ3_XXS`、`IQ3_S`、`IQ4_XS`），带内置 DFly2.1 起草器、
-自动 RAM×VRAM 量化推荐，以及 128K+ 显存紧张时可选的 `--kv-resident` 流式。
+| 提供方 | 构建 | Engram 表（SSD/RAM） |
+| --- | --- | --- |
+| **ISTA-DASLab · GSQ-RCO（推荐的 GGUF）** | `GSQ-RCO-IQ2_XXS`（41.36 GiB）、`IQ2_S`（50.38 GiB）、`Q2_K_XL`（54.88 GiB）、`Q3_K_S`（63.95 GiB） | 共享 BF16（118.0 GiB）或紧凑 `IQ4_NL`（33.19 GiB） |
+| **AngelSlim GGUF** | `IQ2_CH`（58.43 GiB）、`IQ2_AH`（66.72 GiB）、`Q4_K_M`（97.78 GiB） | 共享 FP8 E4M3（59.01 GiB） |
+| **Xylolabs GGUF** | `IQ2_M`（52.40 GiB）、`IQ3_XXS`（60.43 GiB）、`IQ3_S`（67.28 GiB）、`IQ4_XS`（80.97 GiB） | 共享 `IQ4_NL`（33.19 GiB） |
+| **老的 Hy4.0 `.strata`** | 本地 `SQ-64`（62.0 GB）、`SQ-96`（89.6 GB）、`SQ-128`（113.7 GB） | `Hy4-Flash-Engram-Q8.strata`（67.6 GB） |
 
 ```sh
-strata launch --family hy4-flash --model SQ-64
+strata launch --family hy4-flash --model GSQ-RCO-IQ2_S
+```
+
+<a id="deepseek-v41-flash-1214"></a>
+
+## DeepSeek-V4.1-Flash-1214
+
+[DeepSeek-V4.1-Flash-1214](DEEPSEEK41.md)（`strata-dsv41`，形状 `dsv41`）直接从 5 分片
+[ISTA-DASLab GSQ-RCO GGUF](https://huggingface.co/ISTA-DASLab/DeepSeek-V4.1-Flash-1214-GSQ-RCO-GGUF)
+构建（`GSQ-RCO-IQ1_S` 96.71 GiB、`IQ1_M` 112.73 GiB、`IQ2_XXS` 129.27 GiB）运行，带 3 格式 Engram
+自动选择（`IQ4_NL` 103.0 GiB、`Q8_0`，或官方 1214 MXFP8 safetensors 189.1 GiB）、
+**DSpark-3 MoE 起草器**（7.92 GiB）与**视觉**（`mmproj-Q8_0` / `BF16`）。见 [DEEPSEEK41.md](DEEPSEEK41.md)。
+
+<a id="meta-muse-glimmer-15-30b"></a>
+
+## Meta Muse-Glimmer 1.5 30B
+
+**Meta Muse-Glimmer 1.5 30B**（`strata-glimmer`，形状 `glimmer`）跑在 NVIDIA、AMD、Intel Arc 与
+Apple Silicon 上，带 **DFlash-2** 起草器（1.53 GiB）与**视觉**（`mmproj-Q8_0`，1.91 GiB）：
+- **ISTA-DASLab · GSQ-RCO（推荐）：**`IQ2_XS`（10.23 GiB）、`IQ2_S`（10.99 GiB）、`IQ3_XXS`（11.76 GiB）、`IQ3_S`（12.52 GiB）
+- **Unsloth：**`NVFP4`（15.24 GiB）、`UD-Q4_K_XL`（14.61 GiB）、`UD-IQ4_XS`（14.60 GiB）、`UD-Q5_K_XL`（20.28 GiB）、`UD-Q6_K_XL`（24.44 GiB）、`Q8_0`（27.58 GiB）、`BF16`（51.90 GiB），外加扩展的 `UD-*` 目录
+- **Meta：**`INT4-Q4_K`（14.61 GiB）；**Kujirachan：**`CHiPS-Abliterated` GSQ-RCO 与 Unsloth 变体
+
+全部 41 个内置量化、KV 格式、12 GB+ 的 DFlash-2 规则、Elastic GPU Vision 与 `temperature=1.0`
+默认值见完整的 [Muse-Glimmer 1.5 指南](MUSE_GLIMMER.md)。
+
+```sh
+strata launch --family glimmer --model GSQ-RCO-IQ3_S
+```
+
+<a id="ling-32-air"></a>
+
+## Ling 3.2 Air
+
+**inclusionAI Ling-3.2-Air**（`strata-ling32`，形状 `ling32`）以单个 **Strata `SQ-96`** 包随附
+（80.88 GiB，面向 96 GiB+ 内存或 128 GiB 统一内存，需要时把冷专家溢写到 SSD），带选装的
+**MTP 起草器**（0.92 GiB）与**视觉**（0.81 GiB）。
+
+```sh
+strata launch --family ling-3.2-air --model SQ-96
 ```
 
 ## Inkling-2-Mini
@@ -331,7 +395,7 @@ Thinking Machines 的 [Inkling-2-Mini](https://huggingface.co/thinkingmachines/I
 （SQ-20、SQ-15、SQ-10），然后一个 [GSQ-RCO](https://huggingface.co/ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF) GGUF（IQ3_S），
 然后一个 [Unsloth](https://huggingface.co/unsloth/Inkling-2-Mini-GGUF) GGUF（UD-Q4_K_XL）。最大的焦点是 SQ-20：
 它的质量与它的速度。GGUF 在同一引擎上受支持。每个构建都用 Vision 分片读图片
-（`Inkling-2-Mini-Vision-v2.strata`，0.64 GB）、并在每种设备上用 DFlash 2（下文）起草。
+（`Inkling-2-Mini-Vision-v2.strata`，0.64 GB）、并支持 DFlash 2 起草（下文；在 NVIDIA、AMD、Intel 与 64 GB+ 的 M5 Max Mac 上）。
 
 图片遵循与 Qwen3.8-Flash-Next 相同的规则（[图像（视觉）](../docs/DETAILS.md#images-vision)）：
 不到 24 GB 的卡上引擎在 CPU 上读它们（每张几秒）、让专家保住卡；24 GB 起在卡上读

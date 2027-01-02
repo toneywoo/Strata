@@ -1,6 +1,6 @@
 # 在多块 GPU 上运行 Strata（层拆分）
 
-> 译自 [docs/MULTI_GPU.md](../docs/MULTI_GPU.md)｜基线 commit `dcdffb0`（2026-12-22 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
+> 译自 [docs/MULTI_GPU.md](../docs/MULTI_GPU.md)｜基线 commit `3a78c82f`（2027-01-02 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
 
 这一页给一台电脑里有两张或更多同品牌显卡的人。层拆分把一个模型放到
 多张卡上。这里讲的是 NVIDIA；AMD 的限制与测量在 [AMD_HIP.md](AMD_HIP.md)。
@@ -94,6 +94,11 @@ Main 卡是引擎顺序里的最后一张卡。第一张卡跑前面的层，并
   一张卡读提示词、另一张卡生成回答、会话在内存里交接，是另一个选择性开启的功能：[SPLIT_SERVE.md](SPLIT_SERVE.md)。
 
 ## 拆分如何工作
+
+**自动 2 GPU 张量并行（`TP=2`，v0.2.48+）：**在两张匹配的 NVIDIA GPU 系统上（Windows 与 Linux），
+**Qwen4-35B-A3B**（`q4_lite`）与 **Mistral 5 NemoChonk-Nano-95B**（`nemochonk`）自动启用 2 GPU 张量并行
+（`E13` `TP=2`），让两张卡同时保持接近 100% 的负载（单 GPU 或不对称的机器则干净地回退）。
+其他模型家族与不对称的多 GPU 配置使用下文描述的流水线层拆分。
 
 各层被切成连续的区段，每卡一段。第一张卡跑第 0 到 K-1 层，下一张跑 K 及以后，
 最后一张卡还跑输出头与草稿（MTP）层。每张卡只为它自己的层保留专家缓存，所以两张

@@ -1,6 +1,6 @@
 # 图像生成（Qwen-Image-2.1-Turbo）
 
-> 译自 [docs/IMAGES.md](../docs/IMAGES.md)｜基线 commit `7db5058`｜2026-12-13 译｜[索引与约定](INDEX.md)
+> 译自 [docs/IMAGES.md](../docs/IMAGES.md)｜基线 commit `3a78c82f`（2027-01-02 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
 
 本页面向想让 Strata 的服务器通过 `POST /v1/images/generations`（OpenAI 的 images API）
 生成图像的用户。它是可选的，不主动要求就是关的，并且与聊天中读图是两回事
@@ -97,7 +97,7 @@ euler、Turbo 自己的 sigmas、`--diffusion-fa`。模型可能把图片的一�
 | --- | --- |
 | `auto`（默认） | 图像作业能在旁边放下时用 `keep`（APU 上总是如此），否则引擎以 `--vram-elastic` 启动时用 `shrink`，再否则 `unload`。 |
 | `keep` | 保持加载、空闲。 |
-| `shrink` | 从专家缓存让出显存（同 `POST /v1/vram`），之后再收回。对话保留。 |
+| `shrink` | 从专家缓存让出显存（同 `POST /v1/vram`），之后再收回。对话保留。如果这样仍不够图像作业所需，它就做 `unload` 做的事。 |
 | `unload` | 它的对话被存到文件，引擎被停掉。下次启动会恢复对话。`"reload": "eager"` 在图像之后立刻再启动它；默认的 `lazy` 随下一个聊天请求启动。 |
 
 每张图像运行自己的 `sd-cli` 进程，所以图像之间 GPU 上不留图像显存。从页缓存加载三个文件

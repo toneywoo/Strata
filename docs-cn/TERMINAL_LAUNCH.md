@@ -1,6 +1,6 @@
 # `strata launch`：安装设置、服务与监视
 
-> 译自 [docs/TERMINAL_LAUNCH.md](../docs/TERMINAL_LAUNCH.md)｜基线 commit `233fe3b3`（2026-12-30 随上游 main 重译）｜2026-12-12 译｜[索引与约定](INDEX.md)
+> 译自 [docs/TERMINAL_LAUNCH.md](../docs/TERMINAL_LAUNCH.md)｜基线 commit `3a78c82f`（2027-01-02 随上游 main 重译）｜2026-12-12 译｜[索引与约定](INDEX.md)
 
 这一页给所有使用已安装 Terminal 的人。一条命令选模型、调优、开始服务
 并打开一个监控器。它还能连接你的编程应用。各屏幕的文本预览在
@@ -50,10 +50,11 @@ PATH。管式安装器该信到什么程度，在 [SECURITY.md](../.github/SECUR
 3. **文件夹：** 模型文件存在哪里，带空闲空间。对已经装好的模型（包括桌面应用装的），
    它从模型所在处开始、只列缺的东西（草稿层约 5.2 GB；图片读取器 0.9 GB）。
 4. **上下文**（8K 到 512K，附每档多花的内存）与内存格式（`m`：8 位或 4 位）。
-5. **图片：** 只对能读图片的模型。它们默认开（`--vision off` 或"否"关掉）。
-   读取器加约 0.9 GB。24 GB 以下的卡在 CPU 上跑，24 GB 起在显卡上跑
-   （留约 1 到 1.4 GB 空闲）。规则在 `terminal/strata_control/vision_reader.py`。
-   `--vision gpu` 或 `--vision cpu` 按模型覆盖它。若引擎包没有图片读取器，
+5. **图片：** 只对能读图片的模型。它们默认开（`--vision off` 或"否"关掉）。在受支持的
+   家族上，Strata 在所有显存大小上都使用动态弹性 GPU 视觉（空闲显存 `0 MiB`，按需借用
+   专家尾部显存并立即归还；显式的 `--vision cpu` 或 `--vision gpu` 按模型覆盖）。对老的
+   `Qwen3.8-Flash-Next`，读取器在 24 GB 以下的卡上跑 CPU、24 GB 起跑显卡
+   （`terminal/strata_control/vision_reader.py`）。若引擎包没有图片读取器，
    图片默认关，屏幕会这么说。
 6. **并行请求：**"适配你的卡"（12 GB：1，20：2，24：3，32 及以上：4；用 DFlash2 起草器时
    为 1）或 1 到 8 的数字，放不下时给警告。启动后核对生效的槽数。
@@ -108,7 +109,7 @@ strata launch --show-key
 | `--vram-reserve-mib N` | 让引擎留出 `N` MiB 显存空闲。例如 `--vram-reserve-mib 8192` 是要 8 GiB。这与 `--set vram-reserve-mib=N` 相同。 |
 | `--pool-cores LIST` | 实验性：把 CPU worker 钉到这些逻辑处理器，例如 `2-14:2`（[DETAILS.md](../docs/DETAILS.md)）。 |
 | `--access local\|lan\|cloudflare\|tailscale`、`--port N` | 谁能够到服务器。 |
-| `--api-key KEY`、`--api-key-env NAME`、`--new-key`、`--no-api-key` | 客户端必须发送的 key。 |
+| `--api-key KEY`、`--api-key-env NAME`、`--new-key`、`--no-api-key` | 客户端必须发送的 key。`--api-key-env NAME` 只存变量名（`api_key_env`），未设置时失败关闭，因此明文秘密绝不会写进 `launch/*.json`。 |
 | `--save-preset NAME`、`--list-presets`、`--delete-preset NAME` | 预设。 |
 | `--no-tui` | 不要屏幕：服务、打印地址、返回。 |
 | `--yes` | 不问。它绝不重启在跑的模型。 |
@@ -118,6 +119,8 @@ strata launch --show-key
 | `--feed URL\|DIR` | 签名的更新源。默认：`STRATA_UPDATE_FEED` 或项目的。 |
 | `--output human\|json` | 输出格式。 |
 | `--status`、`--stop`、`--show-key` | 显示、停止、或打印在跑的启动的 key（加 `--preset NAME` 挑一个）。 |
+
+更新方面，`strata update --want-shape SHAPE` 安装或更新特定的模型形状引擎（`q4_lite`、`nemochonk`、`hy4`、`dsv41`、`glimmer`、`ling32`、`inkling2`），设置 `STRATA_DELTA_UPDATE=1` 则选装钉住 GGUF 文件的字节范围增量更新。
 
 预设是 `launch-presets/`（profiles 文件夹旁边）里的小文件。一次运行使用共享 profile
 `launch-<name>` 与共享的调优预设（`strata presets`），所以应用也看得到它们。

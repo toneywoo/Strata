@@ -1,15 +1,15 @@
 # Strata 指南
 
-> 译自 [docs/README.md](../docs/README.md)｜基线 commit `03bfd7fa`（2026-12-31 随上游 main 重译）｜2026-12-12 译｜[索引与约定](INDEX.md)
+> 译自 [docs/README.md](../docs/README.md)｜基线 commit `3a78c82f`（2027-01-02 随上游 main 重译）｜2026-12-12 译｜[索引与约定](INDEX.md)
 
-**新来的？从[安装 Strata](INSTALL.md)开始。** 下载适配你系统（Windows、Linux 或 Mac）的单一安装器，或者用一行命令安装 Terminal。两者都用发布的引擎包。本文档对应 0.2.47 版。
+**新来的？从[安装 Strata](INSTALL.md)开始。** 下载适配你系统（Windows、Linux 或 Mac）的单一安装器，或者用一行命令安装 Terminal。两者都用发布的引擎包。本文档对应 0.2.49 版。
 
 ## 使用 Strata
 
 | 我想…… | 指南 |
 | --- | --- |
 | 安装或更新 | [桌面应用与 Terminal](INSTALL.md) |
-| 挑选模型并核对内存 | [模型与量化](MODELS.md) |
+| 挑选模型并核对内存 | [模型与量化](MODELS.md) · [Qwen4-35B-A3B](QWEN4_35B.md) · [NemoChonk](NEMOCHONK.md) · [Muse-Glimmer 1.5](MUSE_GLIMMER.md) · [DeepSeek-V4.1-Flash](DEEPSEEK41.md) |
 | 查看哪个模型跑在哪种硬件上 | [模型与硬件表](CAPABILITIES.md) |
 | 从命令行启动 | [Terminal 启动](TERMINAL_LAUNCH.md) |
 | 连接一个编程工具 | [工具连接](TERMINAL_LAUNCH.md#连接你的应用strata-connect) |
@@ -25,7 +25,8 @@
 | NVIDIA RTX 20 / 30 / 40 / 50 | [安装](INSTALL.md#你需要什么) |
 | AMD Radeon（RX 与 AI PRO R9700） | [AMD / HIP](AMD_HIP.md) |
 | AMD Ryzen AI Max / Strix Halo | [Strix Halo](STRIX_HALO.md)、[Windows 上](STRIX_HALO_WINDOWS.md) |
-| Linux 上的 Intel Arc | [Intel Arc](INTEL_ARC.md) |
+| Intel Arc（Windows 与 Linux） | [Intel Arc](INTEL_ARC.md) |
+| NVIDIA DGX Spark（Linux ARM64） | [DGX Spark](DGX_SPARK_LINUX.md) |
 | Apple Silicon | [Mac / Metal](MAC.md) |
 | 一块以上的 GPU | [多块 GPU](MULTI_GPU.md) |
 | 两块卡：一块读提示词、一块生成回答（选装） | [拆分服务](SPLIT_SERVE.md) |

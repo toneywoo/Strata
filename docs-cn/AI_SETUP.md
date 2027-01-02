@@ -1,13 +1,13 @@
 # 为用户安装 Strata
 
-> 译自 [docs/AI_SETUP.md](../docs/AI_SETUP.md)｜基线 commit `03bfd7fa`（2026-12-31 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
+> 译自 [docs/AI_SETUP.md](../docs/AI_SETUP.md)｜基线 commit `3a78c82f`（2027-01-02 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
 
-当用户让 AI agent 安装 Strata（0.2.47 版）时使用本指南。有两条发布路线。选一条；
+当用户让 AI agent 安装 Strata（0.2.49 版）时使用本指南。有两条发布路线。选一条；
 不要从源码检出开始。
 
 - **Terminal 与 `strata launch`**（下文）。这是有 shell 的 agent 的路线。
-- **桌面应用。**每个系统一个安装器：`Strata-0.2.47-windows-x64-setup.exe`、
-  `Strata-0.2.47-linux-x86_64.AppImage`、`Strata-0.2.47-macos-arm64.dmg`，取自
+- **桌面应用。**每个系统一个安装器：`Strata-0.2.49-windows-x64-setup.exe`、
+  `Strata-0.2.49-linux-x86_64.AppImage`、`Strata-0.2.49-macos-arm64.dmg`，取自
   [最新发布](https://github.com/Niko1221/Strata/releases/latest)。Windows 与 Linux 安装器不带
   引擎：首次启动时应用显示用户显卡的引擎并下载它，或安装用户已有的文件（"我已经有文件了"）。
   细节：[INSTALL.md](INSTALL.md)。
@@ -60,11 +60,18 @@ Windows 上打开一个新终端。Linux 与 Mac 上如果 `~/.local/bin` 不在
 
 | 选择 | 显式的启动选择 |
 | --- | --- |
-| ISTA-DASLab Flash-Next | `--family qwen --model q2_0`（或兼容的 IQ2_XS / IQ3_XXS / IQ3_S 包） |
+| Qwen4-35B-A3B（Strata / GSQ-RCO / Unsloth v3.5） | `--family qwen4-35b-a3b --model Compact`（或 `GSQ-RCO-Q3_K` / `GSQ-RCO-Q4_K_S` / `UD-Q4_K_XL`） |
+| Mistral 5 NemoChonk Nano（GSQ-RCO / Strata） | `--family nemochonk --model GSQ-RCO-IQ3_S`（或 `Ultra` / `Compact`） |
+| ISTA-DASLab Qwen3.8-Flash-Next | `--family qwen --model q2_0`（或 `IQ2_XS` / `IQ3_XXS` / `IQ3_S`） |
 | ISTA-DASLab Coder | `--family coder --model IQ1_M` |
-| Unsloth Flash-Next | `--family unsloth --model UD-Q4_K_XL`（检查该包的后端限制） |
-| Gyro Flash-Next | `--family gyro --model Gyro-S` |
-| Unsloth Qwen3.6 | `--family qwen36 --model UD-Q4_K_XL` |
+| Unsloth Qwen3.8-Flash-Next | `--family unsloth --model UD-Q4_K_XL`（检查该包的后端限制） |
+| Gyro Qwen3.8-Flash-Next | `--family gyro --model Gyro-S` |
+| Tencent Hy4.1-Flash（GSQ-RCO / AngelSlim / Xylolabs） | `--family hy4-flash --model GSQ-RCO-IQ2_S`（或 `IQ2_CH` / `IQ4_XS`） |
+| DeepSeek-V4.1-Flash-1214（GSQ-RCO） | `--family deepseek41 --model GSQ-RCO-IQ1_S`（或 `IQ1_M` / `IQ2_XXS`） |
+| Meta Muse-Glimmer 1.5 30B（GSQ-RCO / Unsloth / Meta） | `--family glimmer --model GSQ-RCO-IQ3_S`（或 `UD-Q4_K_XL` / `NVFP4`） |
+| Ling 3.2 Air | `--family ling-3.2-air --model SQ-96` |
+| Inkling 2 Mini | `--family inkling-2-mini --model SQ-20`（或 `SQ-15` / `SQ-10` / `GSQ-RCO-IQ3_S`） |
+| Unsloth Qwen3.6（次级目录） | `--family qwen36 --model UD-Q4_K_XL` |
 
 这些是选项，不是把每行都装一遍的指令。完整清单与内存估计在
 [MODELS.md](MODELS.md)。例如，检查 ISTA-DASLab Q2_0 的计划：
@@ -95,9 +102,10 @@ strata launch --family qwen --model q2_0 --context 32k --yes --no-tui
 | --- | --- |
 | `--model-path PATH` | 使用已有的受支持模型文件；文件名匹配本身不证明兼容 |
 | `--data-dir PATH` | 新下载的文件夹；除非同时给出 `--move-data`，已有文件留在原地 |
-| `--vision on\|off\|gpu\|cpu` | 读图，取决于模型与随包阅读器支持 |
-| `--gpu 0,1` | 选定的 GPU；不要在这里用源码 setup 的 `--gpus` 写法 |
-| `--parallel N` | 要求的并发槽数，1–8；检查实际装得下且启动得了的数量 |
+| `--vision on\|off\|gpu\|cpu` | 读图（受支持的家族上默认在所有显存大小上动态弹性 GPU 视觉；显式的 `cpu` 或 `off` 总是获胜） |
+| `--gpu 0,1` | 选定的 GPU（匹配的 dual NVIDIA 卡在 Qwen4 与 NemoChonk 上自动启用 `TP=2`）；不要在这里用源码 setup 的 `--gpus` 写法 |
+| `--parallel N` | 要求的并发槽数（单 GPU CUDA NemoChonk 上 1–4，Qwen4/Flash-Next 上 1–8）；检查实际装得下且启动得了的数量 |
+| `--api-key-env NAME` | 从环境变量 `NAME` 读 API key（失败关闭；避免把明文秘密持久化在 `launch/*.json` 里） |
 | `--save-preset NAME` | 保留这些启动选择供以后用 |
 | `--open` | 启动后打开服务器的浏览器页 |
 | `--restart` | 用不同的设置替换一个已在运行的启动；会中断活跃的回答 |
@@ -160,9 +168,10 @@ strata launch --preset NAME
 strata launch --status
 strata launch --stop
 strata update --check
+strata update --want-shape q4_lite   # install or update a specific model-shape engine
 ```
 
-`strata update` 之前停掉活跃的模型。很旧的 Terminal 需要重跑安装器；见
+`strata update` 之前停掉活跃的模型。想要钉住 GGUF 文件的选装字节范围增量更新，设 `STRATA_DELTA_UPDATE=1`。很旧的 Terminal 需要重跑安装器；见
 [更新](INSTALL.md#更新)。凭据只展示给目标用户；从共享的日志与报告中脱敏。
 
 ## 8. 仅源码与不受支持的配置

@@ -1,6 +1,6 @@
 # 在 Mac 上运行 Strata（Apple Silicon，Metal）
 
-> 译自 [docs/MAC.md](../docs/MAC.md)｜基线 commit `233fe3b3`（2026-12-30 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
+> 译自 [docs/MAC.md](../docs/MAC.md)｜基线 commit `3a78c82f`（2027-01-02 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
 
 这一页给带 Apple Silicon Mac（M1 或更新）的人。Strata 在那上面用它自己的 Metal 引擎运行：
 NVIDIA 内核被 Metal 内核替换（`metal/`），宿主代码与服务器则是电脑上的那套。Intel Mac 跑不了它。
@@ -20,8 +20,7 @@ NVIDIA 内核被 Metal 内核替换（`metal/`），宿主代码与服务器则�
 - **从源码：`./setup.sh`。**它像 Windows 上的 `START-HERE.bat` 那样设置好一切，并在你的 Mac 上
   构建引擎（约 1 到 15 分钟）。
 
-图片在应用、Terminal 与源码构建中默认开启（[限制](#限制此版本)）。NVIDIA、AMD 与
-Intel 引擎不变。
+图片在应用、Terminal 与源码构建中默认开启（[限制](#限制此版本)）。在 Apple Silicon 上的 Strata 0.2.48（`0.1.100`）中，**Mistral 5 NemoChonk Nano** 在 Metal GPU 上原生编码 Pixtral Vision（`--vision-mode auto|gpu|cpu`，按需模式空闲显存 `0 MiB`），24 GB 的 Mac 还能用 `--kv q8_0` 流畅流式运行 53 GB 的两部件 MXFP4 `UD-Q4_K_XL` NemoChonk 模型（KV 显存 `-46.9%`），并为 **Qwen4-35B-A3B** 带来 Metal 3.2 / Metal 4 支持。NVIDIA、AMD 与 Intel 引擎不变。
 
 **状态：**新。它在三台 Mac 上测过：一台 128 GB 的 M5 Max（模型留在内存里）、一台 32 GB 的
 M4 Mac mini 与一台 34 GB 的 M1 Max（专家从 SSD 流式读取）。其他芯片未测，报告有帮助
@@ -327,6 +326,7 @@ top-1 一致率 95.4% 对 95.8%，平均 KL 0.0207 对 0.0186。
 | `STRATA_METAL_KEEP_HOST_WEIGHTS=1` | 流式：保留宿主代码自己的权重拷贝（2 到 3 GB） |
 | `STRATA_METAL_F16=1` / `=0` | 常驻模型的 decode 窗口：Q2_0、Q3_K-Q6_K 与 IQ4_XS 的 GEMV 及 Q2_0 被路由专家用 fp16。设置为常驻 IQ3_S 或 Q2_0 包的配置里开启（M5 Max：decode +9 到 +15%，对 fp32 的 top-1 96-97%、平均 KL 0.009-0.016；61 任务质量套装通过与关掉时相同的任务）；配置 `env` 里的 `=0` 关掉它。其他套装：除非设置否则关闭。M1 Max：2-token 窗口的 GPU 时间 56-60 -> 40-41 ms，对 fp32 平均 KL 0.009 |
 | `STRATA_METAL_TRACE=1`、`STRATA_METAL_PROFILE=1`、`STRATA_METAL_KPROF=T` | 每窗口轨迹、时间分解、每内核 GPU 时间 |
+| `GLIMMER_METAL_FD=0` | Muse-Glimmer Metal：关掉默认开启的 field-denormal `T=1` 解码内核（`k_gemv_fd` / `k_gemv_swiglu_fd`，在 Apple Silicon M1–M5 上自动启用） |
 | `STRATA_MACOS_SENSORS=1` | Monitor 里无 root 的 GPU 温度与功率（见下） |
 
 ### Monitor 里的温度与功率

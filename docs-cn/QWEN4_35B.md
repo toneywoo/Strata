@@ -1,6 +1,6 @@
 # 3x Tesla V100 上的 Qwen4-35B-A3B（q4_lite）
 
-> 译自 [docs/QWEN4_35B.md](../docs/QWEN4_35B.md)｜基线 commit `233fe3b3`（2026-12-30 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
+> 译自 [docs/QWEN4_35B.md](../docs/QWEN4_35B.md)｜基线 commit `3a78c82f`（2027-01-02 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
 
 Qwen4-35B-A3B 是 `qwen4exp` 架构上 `q4_lite` 形状的第一个公开模型。引擎有这个形状
 （`-DSTRATA_GEOMETRY=q4_lite`）；已发布的 GGUF 需要先做三个转换。本页是在 3x
@@ -18,7 +18,8 @@ V100-PCIE-16GB（GPU 1-3、合计 48 GiB）、CUDA 12.6、引擎 0.1.73 上运�
 | Mac（Metal） | `strata` 通过转换后的 GGUF（不变） | `strata` |
 
 - 代码里的开关是 `qwen4_family.Q4LITE_BACKENDS = ()`；打包里是 `package_engine.Q4LITE_PACKAGE_BACKENDS = ()`（含有 `strata-q4-lite` 的 q4_lite 包会被拒绝），且没有构建脚本构建它。hip 的 q4_lite 包需要 `MIN_RUNTIME`（0.1.84）：旧 Control 保留它的旧包。
-- 仍指名 `strata-q4-lite` 的已保存运行配置会自动转到主引擎（应用里首次 Load、`strata models move-to-main`、`strata update`，或服务端启动本身：serve/qwen4_kind.move_before_start）；转移不下载任何东西，且启动绝不会运行 strata-q4-lite（转不了的转移用一行字结束启动）。已安装引擎旧于主路线（没有 `strata_on_main` 词）会把转移挡住，Models 页说"需要更新的引擎"。
+- `component:strata-q4-lite` 是 `strata` 的 Qwen4 构建的包引用。
+- 把旧程序显式指名作 `component:strata-q4-lite/strata-q4-lite` 的已保存运行配置会自动转到主引擎（应用里首次 Load、`strata models move-to-main`、`strata update`，或服务端启动本身：serve/qwen4_kind.move_before_start）；转移不下载任何东西，且启动绝不会运行 strata-q4-lite（转不了的转移用一行字结束启动）。已安装引擎旧于主路线（没有 `strata_on_main` 词）会把转移挡住，Models 页说"需要更新的引擎"。
 - NVIDIA 上默认的同时请求数就是按 fit 定出的那个（`qwen4_family.parallel_for`：q4-lite 规则对该卡与上下文的数字、至多 8、批处理窗口）；AMD 上是一个（`MAIN_PARALLEL_DEFAULT_ONE`）。用户可以要更多（`--batch N`，见下文"主路由上同时处理多个请求"）。规则的输入与 q4-lite 的一样、照用：对主路线取保守一侧。
 - `STRATA_QWEN4_ON_MAIN` 已退役（0.2.34）：没有代码读它。
 

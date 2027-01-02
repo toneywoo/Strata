@@ -1,6 +1,6 @@
 # AMD Radeon：HIP 后端
 
-> 译自 [docs/AMD_HIP.md](../docs/AMD_HIP.md)｜基线 commit `03bfd7fa`（2026-12-31 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
+> 译自 [docs/AMD_HIP.md](../docs/AMD_HIP.md)｜基线 commit `3a78c82f`（2027-01-02 随上游 main 重译）｜2026-12-13 译｜[索引与约定](INDEX.md)
 
 Strata 通过 HIP 后端在 AMD Radeon 卡上运行，是与 NVIDIA 上相同的引擎为 AMD 编译。本页面向拥有 RX 6000、7000 或
 9000 卡或一块 Radeon AI PRO R9700 的人，以及任何从源码构建引擎的人。Ryzen AI Max "Strix Halo" APU 有自己的
@@ -48,7 +48,7 @@ Strix Point（890M / 880M，gfx1150）与 Krackan（860M / 840M，gfx1152）是 
 ## 现成的包
 
 Terminal 一行安装与 `strata update` 挑选 GPU 代码覆盖这张卡的包。应用安装器
-（`Strata-0.2.47-windows-x64-setup.exe`、`Strata-0.2.47-linux-x86_64.AppImage`）里面没有引擎：应用首次启动时
+（`Strata-0.2.49-windows-x64-setup.exe`、`Strata-0.2.49-linux-x86_64.AppImage`）里面没有引擎：应用首次启动时
 为这张卡下载匹配的包。你也可以在设置里按 **Update engine**（或运行 `strata update`）。
 
 | 包（variant） | OS | 里面的 GPU 代码 | ROCm |
@@ -56,8 +56,8 @@ Terminal 一行安装与 `strata update` 挑选 GPU 代码覆盖这张卡的包�
 | `rx9070` | Windows | gfx1200、gfx1201 | 10.2.0a20260930（TheRock） |
 | `rdna3` | Windows | gfx1100、gfx1101、gfx1102、gfx1151 | 10.2.0a20260930 |
 | `rdna2` | Windows | gfx1030、gfx1031 | 10.2.0a20260930 |
-| `rx9070` | Linux | gfx1200、gfx1201 | 7.10.0a20251120（`gfx120X-all` wheels） |
-| `rx7900` | Linux | gfx1100、gfx1101、gfx1102 | 7.10.0a20251120（`gfx110X-dgpu` wheels） |
+| `rx9070` | Linux | gfx1200、gfx1201 | 7.14.1（`gfx120X-all` wheels） |
+| `rx7900` | Linux | gfx1100、gfx1101、gfx1102 | 7.14.1（`gfx110X-dgpu` wheels） |
 | `halo` | Linux | gfx1151 | 7.14.1（TheRock） |
 | `rx6000` | Linux | gfx1030、gfx1031 | 7.13.0a20260515（`gfx103X-all` wheels） |
 
@@ -106,7 +106,7 @@ Strix Halo（gfx1151）上用表。在每张其他卡上它关着，直到你要
 | 图片 | 默认开启。24 GB 显存以下用 CPU 读图器、24 GB 起用 GPU 读图器；`--vision gpu` / `--vision cpu` 切换。GPU 读图器无法启动时用 CPU 读图器。 |
 
 每个家族的 TheRock wheel 索引：`gfx110X-dgpu`（gfx1100、gfx1101）、`gfx120X-all`（gfx1200、gfx1201）、
-`gfx103X-all`（gfx1030）、`gfx1151`（Strix Halo）。默认版本：7.10.0a20251120、`gfx103X-all` 用
+`gfx103X-all`（gfx1030）、`gfx1151`（Strix Halo）。默认版本：7.14.1、`gfx103X-all` 用
 7.13.0a20260515、`gfx1151` 用 7.14.0a20260608。索引不再提供该版本时，设置警告并取同一线的最新者。
 `STRATA_ROCM_VERSION` 与 `STRATA_ROCM_INDEX` 覆盖它们。gfx1030 wheels 未验证；那里测过的路径是系统 ROCm 7。
 
@@ -127,7 +127,7 @@ Monitor 从 Linux sysfs 显示卡的负载、显存、温度与功率。
 ## Windows
 
 安装[应用](INSTALL.md)（来自 [release 页面](https://github.com/Niko1221/Strata/releases/latest)的
-`Strata-0.2.47-windows-x64-setup.exe`；它为卡下载引擎），或安装 [Terminal](INSTALL.md#terminal) 并运行
+`Strata-0.2.49-windows-x64-setup.exe`；它为卡下载引擎），或安装 [Terminal](INSTALL.md#terminal) 并运行
 `strata launch`。你需要 Windows 10 或 11（64 位）、一张受支持的卡与当前的 AMD 驱动。无需 ROCm 或 HIP SDK、
 无需编译器、无需管理员权限。`START-HERE.bat --backend hip` 是给开发者的源码检出选项，不是启动发布应用的
 方式。
@@ -660,6 +660,7 @@ drafter 的缩减词表关闭。EXACT 意味着相同的贪婪
 | `STRATA_RDNA23_FORCE_7900_SHARE=1` | strata | 关 | 在 7900 XT 上也武装那个 CPU 份额 |
 | `STRATA_RDNA23_NO_I8_CPU=1` | strata | 开 | CPU 提示词份额里没有 int8 CPU 专家对（EXACT 下它们只为 1,536 token 或更大的块运行） |
 | `STRATA_RDNA23_KEEP_PCIE=1` | strata | 未给时 `--pcie-frac 0` | 保留默认 `--pcie-frac`（缺失专家可能经 PCIe 在 GPU 上运行）；EXACT 也保留它 |
+| `STRATA_VERIFY_DEVICE_HITS=1` | strata | Qwen4 的 RX 7900 XT 上开（单 GPU、无 `--batch`、`--pcie-frac 0`），否则 0；EXACT 下关 | 卡自己规划它自己的专家的命中，于是一个窗口不必等主机的规划。需要 `--pcie-frac 0`；设 0 回到原样 |
 | `STRATA_RDNA23_SPEC=N` | strata | `--spec` | 带 `--mtp` 的草稿长度（2 到验证宽度） |
 | `STRATA_RDNA23_MTP_SUB=1` | strata | 开，EXACT 下关 | EXACT 下也接受 drafter 的缩减词表 |
 | `STRATA_RDNA23_NO_MTP_SUB=1` | strata | 开 | 没有缩减的 drafter 词表 |

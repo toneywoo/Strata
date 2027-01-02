@@ -1,6 +1,6 @@
 # Strata 安全、隐私吗？
 
-> 译自 [docs/SAFETY.md](../docs/SAFETY.md)｜基线 commit `b931c30`（2026-12-24 随上游 main 重译）｜2026-12-12 译｜[索引与约定](INDEX.md)
+> 译自 [docs/SAFETY.md](../docs/SAFETY.md)｜基线 commit `3a78c82f`（2027-01-02 随上游 main 重译）｜2026-12-12 译｜[索引与约定](INDEX.md)
 
 这一页讲 Strata 下载什么、从哪里下、何时使用互联网、什么留在你的电脑上、以及下载如何被校验。
 这里的一切都来自阅读本版本的代码。每节点名文件，所以你或你信任的任何人都能核对。
@@ -21,6 +21,19 @@ Strata 做得不如你所盼的地方，这一页会直说。
   某文件的钉住版本消失时安装停止（细节[在下文](#下载如何被校验)）。
 - **默认模式下编程智能体改动任何东西之前先问**，且每次聊天在它第一次网页搜索或网页之前问一次。
 - **代码是开放的。** 任何人都能读它，安全问题走 [SECURITY.md](../.github/SECURITY.md)。
+
+## 官方下载来源
+
+Strata **没有独立网站**。官方发布、安装器、容器与模型包**只**发布在：
+
+- **GitHub 仓库与发布页：** [github.com/Niko1221/Strata/releases](https://github.com/Niko1221/Strata/releases)（安装器、`install.sh`、`install.ps1`、签名更新源与引擎包）
+- **Windows WinGet：** `Niko1221.Strata`
+- **容器镜像（GHCR）：** `ghcr.io/niko1221/strata`
+- **模型仓库：** [huggingface.co/strata-engine](https://huggingface.co/strata-engine) 与 Strata 自动校验的 SHA-256 钉住的 Hugging Face 与 ModelScope 仓库
+
+任何自称提供 Strata 下载的仿冒网站（如 `strata-ai[.]net`）都**非官方、与 Strata 无关联**；
+已有仿冒网站传播恶意软件的报告。绝不运行从非官方网站或不明 issue 跟踪器评论里抄来的
+shell 或 PowerShell 命令。
 
 ## Strata 会回传数据吗？
 
